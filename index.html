@@ -6,7 +6,7 @@
 <meta name="claude:search" content="维护公告系统：选平台、输入或批量贴上游戏、设定 GMT+8 时间，自动判定例行或临时维护，即时生成整体平台维护或单一游戏维护公告并一键复制。奶白底、石墨黑、信号橙的运营控制台风格，附发送前检查与最近发送记录。另有工单流程分页：需求单、异常单、电子单的开单流程图与勾选清单，可同时追踪多张工单。代理说明分页含特殊代理与任务号操作说明、返佣计算器与互动排查流程。权限说明分页：PC 管理后台三层权限的配置规范、按功能查询要勾选的权限并合并成配置单、只读配置与排查。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="assets/theme.css?v=20261228b">
+<link rel="stylesheet" href="assets/theme.css?v=20261228c">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -216,31 +216,34 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 @media(max-width:800px){#gList{columns:1}}
 @media(max-width:640px){#nav i{display:none}#nav a{padding:0 9px!important;font-size:13px!important}.diff thead{display:none}.diff tr{display:block;border-bottom:1px solid var(--c-line);padding:8px 0}.diff th,.diff td{display:block;width:auto!important;border:0;padding:2px 0}.diff tbody th{font-weight:700;color:var(--c-ink)}.diff td::before{content:attr(data-l) "：";color:var(--c-muted);font-weight:400}.three .lab{font-size:12px}}
 /* 权限说明 */
-#eTree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--c-line-2);background:#fff}
-#eTree>div+div{border-left:1px solid var(--c-line)}#eTree b{display:block;padding:9px 12px;font-size:13px;background:var(--c-surface-2);border-bottom:1px solid var(--c-line)}
-#eTree li{display:flex;gap:9px;align-items:center;padding:6px 12px;color:var(--c-muted)}#eTree li::before{content:"";width:14px;height:14px;border:1px solid var(--c-line-2);flex:none}
-#eTree .on{color:var(--c-ink);font-weight:600}#eTree .on::before{content:"✓";font:700 10px/14px var(--f-mono);text-align:center;background:var(--c-accent);border-color:var(--c-accent);color:#111}
-#eTree .cur{background:var(--c-ink);color:var(--c-surface)}#eTree .cur::after{content:"›";margin-left:auto}
+.tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--c-line-2);background:#fff}
+.tree>div+div{border-left:1px solid var(--c-line)}.tree b{display:block;padding:9px 12px;font-size:13px;background:var(--c-surface-2);border-bottom:1px solid var(--c-line)}
+.tree li{display:flex;gap:9px;align-items:center;padding:6px 12px;color:var(--c-muted)}.tree li::before{content:"";width:14px;height:14px;border:1px solid var(--c-line-2);flex:none}
+.tree .on{color:var(--c-ink);font-weight:600}.tree .on::before{content:"✓";font:700 10px/14px var(--f-mono);text-align:center;background:var(--c-accent);border-color:var(--c-accent);color:#111}
+.tree .cur{background:var(--c-ink);color:var(--c-surface)}.tree .cur::after{content:"›";margin-left:auto}
 #eFlow div.node{display:grid;place-items:center}
 #eRules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}#eRules li{display:grid;grid-template-columns:30px minmax(0,1fr);padding:14px 0;border-bottom:1px solid var(--c-line)}
 #eRules .n{color:var(--c-accent-2);font-size:12px;padding-top:3px}#eRules h3{margin:0 0 4px;font-size:15px;font-weight:800}#eRules p{max-width:44em}#eRules small{color:var(--c-muted);font-size:12px}
 #p-perm .diff tbody th,#p-perm-check .diff tbody th{width:27%;color:var(--c-ink);font-weight:700;overflow-wrap:anywhere}#eDep .n{width:80px;color:var(--c-accent-2);font-weight:700}#eOpen .n{width:80px;color:var(--c-muted)}#eFix td:nth-child(2){width:30%}
-#p-perm-find{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+#p-perm-find{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:start}
 #eCnt{margin:14px 0 0;font-size:12px;color:var(--c-muted)}
 #eList h3{font-size:13px;font-weight:700;color:var(--c-accent-2);margin:18px 0 0}
 .ep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--c-line)}.ep>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.ep b{overflow-wrap:anywhere;padding-top:6px}
 #eSel{margin-bottom:12px}#eSel:empty{display:none}#eSel .pill{background:#fff;padding:3px 9px;min-height:28px;font-size:12px;text-align:left;white-space:pre-wrap}
 #eHint{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
-#eTools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}#eTools .seg{margin-right:auto}#eTools .seg button{padding:6px 12px;font-size:13px}
+#eTools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}#eRo{margin-right:auto}#eTools .seg button{padding:6px 12px;font-size:13px}
 .et{margin-bottom:14px;border:1px solid var(--c-line-2);background:#fff}.et h3{margin:0;padding:9px 12px;font-size:14px;font-weight:700;background:var(--c-surface-2);border-bottom:1px solid var(--c-line);display:flex;gap:10px;align-items:center;justify-content:space-between}.et .badge{background:var(--c-surface);white-space:nowrap}
 .et label{display:flex;gap:11px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--c-line);cursor:pointer}.et label:last-child{border:0}.et label:hover{background:var(--c-surface-2)}.et label:has(:checked){background:var(--c-ok-bg)}
 .et input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--c-ok)!important}.et label span{flex:1;overflow-wrap:anywhere}.et small{display:block;font-size:12px;color:var(--c-muted)}
 .et em{font-style:normal;font-size:12px;color:var(--c-muted);white-space:nowrap}.et .act{color:var(--c-accent-2);font-weight:700}
+.tree li span{overflow-wrap:anywhere}.tree .more{font-size:12px}.tree .more::before{visibility:hidden}.tree .act::after{content:"操作";margin-left:auto;font-size:11px;font-weight:700;color:var(--c-accent-2);white-space:nowrap}
+.et .tree{border:0}.et .tree .act{color:var(--c-ink)}.et .tree b{background:none;font-size:12px;color:var(--c-muted);padding:6px 12px}.et h3 .n{color:var(--c-accent-2);font-size:11px}.et h3 .badge{margin-left:auto}.et h3{justify-content:flex-start}
+.ep .pills{align-items:flex-start;align-content:flex-start}
 #eNotes li{padding:3px 0}
-#eModes button,#eRo button{flex:auto}
+#eModes button,#eRo button,#eView button{flex:auto}
 @media(max-width:1000px){#p-perm,#p-perm-check{display:grid;grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){#p-perm-find{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){#nav{overflow-x:auto}#nav a{padding:0 8px!important}#eTree b,#eTree li{padding-left:7px;padding-right:5px;font-size:12px;gap:5px}#eRules{grid-template-columns:minmax(0,1fr)}.ep{grid-template-columns:minmax(0,1fr);gap:8px}.ep>div:first-child{flex-direction:row;justify-content:space-between;align-items:center}#eTools .seg{width:100%}#eTools .btn{flex:1}.et label{min-height:44px}}
+@media(max-width:640px){#nav{overflow-x:auto}#nav a{padding:0 8px!important}.tree b,.tree li{padding-left:7px;padding-right:5px;font-size:12px;gap:5px}#eRules{grid-template-columns:minmax(0,1fr)}.ep{grid-template-columns:minmax(0,1fr);gap:8px}.ep>div:first-child{flex-direction:row;justify-content:space-between;align-items:center}#eTools .seg{width:100%}#eTools .btn{flex:1}.et label{min-height:44px}}
 </style>
 </head>
 <body>
@@ -375,7 +378,7 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 </div>
 <div id="p-perm" class="col">
   <section class="card"><div class="ch"><h2><span class="n">01</span>权限分三层</h2></div>
-    <p style="margin-bottom:14px">以「人工入款 - 新增」为例：依序点开模块、页面，再勾选动作。</p><div id="eTree"></div></section>
+    <p style="margin-bottom:14px">以「人工入款 - 新增」为例：依序点开模块、页面，再勾选动作。</p><div class="tree" id="eTree"></div></section>
   <section class="card"><div class="ch"><h2><span class="n">02</span>配置步骤</h2><div class="end"><a class="btn k" style="color:var(--c-surface);text-decoration:none" href="#perm-find">查询要勾的权限</a></div></div>
     <ol class="flow" id="eFlow"><li><div class="node">建立用户组</div><small>系统 › 权限管理，点「新增」</small></li><li><div class="node">访问授权</div><small>选用户组，依配置单勾选权限</small></li><li><div class="node">点「确定」</div><small>没有确定就不会保存</small></li><li><div class="node">成员授权</div><small>选用户，点「新增」加入用户组</small></li><li><div class="node">重新登录验证</div><small>请对方重新登录，实际操作一次</small></li></ol></section>
   <section class="card"><div class="ch"><h2><span class="n">03</span>配置规范</h2></div><ol id="eRules"></ol></section>
@@ -389,7 +392,7 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
     <p id="eCnt" role="status"></p><div id="eList"></div></section>
   <section class="card"><div class="ch"><h2><span class="n">02</span>要勾选的权限</h2><span class="badge mono" id="eN" role="status"></span></div>
     <div class="pills" id="eSel"></div>
-    <div id="eTools"><div class="seg" id="eRo"><button type="button" data-r="0">全部权限</button><button type="button" data-r="1">只读</button></div><button type="button" class="btn d" id="eClear">清空</button><button type="button" class="btn k" id="eCopy">复制配置单</button></div>
+    <div id="eTools"><div class="seg" id="eView"><button type="button" data-w="map">配置图</button><button type="button" data-w="list">清单</button></div><div class="seg" id="eRo"><button type="button" data-r="0">全部权限</button><button type="button" data-r="1">只读</button></div><button type="button" class="btn d" id="eClear">清空</button><button type="button" class="btn k" id="eCopy">复制配置单</button></div>
     <div class="tip" id="eHint"></div><div id="eOut"></div>
     <div class="tip" id="eNoteBox"><b>注意</b><ul id="eNotes"></ul></div>
     <p class="empty" style="margin-top:14px">「查看」与「操作」依原文件说明区分；原文件没写的按名称归类，分不清的算操作。</p></section>
@@ -402,9 +405,9 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
     <table class="diff"><thead><tr><th>功能</th><th>内容</th><th>原文件</th></tr></thead><tbody id="eOpen"></tbody></table></section>
 </div>
 </main>
-<script src="assets/opencc/t2cn.js?v=20261228b"></script>
-<script src="assets/gj-match.js?v=20261228b"></script>
-<script src="assets/games.js?v=20261228b"></script>
+<script src="assets/opencc/t2cn.js?v=20261228c"></script>
+<script src="assets/gj-match.js?v=20261228c"></script>
+<script src="assets/games.js?v=20261228c"></script>
 <script>
 {
 const GROUPS=window.PLATFORM_GROUPS,LIB=window.GAME_LIB,M=window.GJ_MATCH,PLATFORMS=GROUPS.flatMap(g=>g[1]);
@@ -607,9 +610,9 @@ draw();
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else if(window.claude?.hot?.data)boot(window.claude.hot.data);
 }
 </script>
-<script src="assets/tickets.js?v=20261228b"></script>
-<script src="assets/perm-data.js?v=20261228b"></script>
-<script src="assets/perm.js?v=20261228b"></script>
-<script src="assets/agent.js?v=20261228b"></script>
+<script src="assets/tickets.js?v=20261228c"></script>
+<script src="assets/perm-data.js?v=20261228c"></script>
+<script src="assets/perm.js?v=20261228c"></script>
+<script src="assets/agent.js?v=20261228c"></script>
 </body>
 </html>

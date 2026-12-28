@@ -42,7 +42,7 @@ $('eDep').replaceChildren(...[...dep].filter(([,v])=>v.l.size>3).sort((x,y)=>y[1
   return el('tr','',el('th','',k),n,td)}));
 
 /* ---------- B 权限查询 ---------- */
-let S={sel:[],done:[],ro:false};try{S={...S,...JSON.parse(localStorage.getItem('perm-v1')||'{}')}}catch{}
+let S={sel:[],done:[],ro:false,view:'map'};try{S={...S,...JSON.parse(localStorage.getItem('perm-v1')||'{}')}}catch{}
 S.sel=S.sel.filter(i=>byId.has(i));
 let mod=MODS[0];
 const save=()=>{try{localStorage.setItem('perm-v1',JSON.stringify(S))}catch{}};
@@ -77,6 +77,25 @@ function merged(){
   return new Map([...t].sort((a,b)=>rank(a[0])-rank(b[0])).map(([k,g])=>[k,new Map([...g].sort((a,b)=>!!a[0]-!!b[0]))]));
 }
 const rank=k=>{const m=k.split(' › ')[0],i=MODS.indexOf(m);return i<0?99:i};
+/* 配置图：每个要勾的页面一张，三层对照后台画面。没列出的同层项目以「…」表示 */
+const ALL=new Map();
+for(const f of FN)for(const [a,b,c] of f.rows){if(!ALL.has(a))ALL.set(a,new Map());const m=ALL.get(a);if(!m.has(b))m.set(b,new Set());if(c)m.get(b).add(c)}
+const TOP=[...MODS,...[...ALL.keys()].filter(a=>!MODS.includes(a))];
+function near(list,must,first,cur,n){
+  const at=list.indexOf(cur),keep=new Set(must);
+  for(const x of list.map((t,i)=>[t,(first.has(t)?0:1000)+Math.abs(i-at)]).sort((a,b)=>a[1]-b[1])){if(keep.size>=n)break;keep.add(x[0])}
+  return[list.filter(t=>keep.has(t)),keep.size<list.length];
+}
+function map(k,g,t){
+  const [a,b]=k.split(' › '),pages=new Set([...t.keys()].filter(x=>x.startsWith(a+' › ')).map(x=>x.split(' › ')[1])),mods=new Set([...t.keys()].map(x=>x.split(' › ')[0]));
+  const need=new Set([...g.keys()].filter(Boolean)),acts=[...ALL.get(a).get(b)];
+  const col=(head,[l,more],on,cur)=>el('div','',el('b','',head),el('ul','',...l.flatMap(x=>{
+    const li=()=>{const e=el('li',[on.has(x)?'on':'',x===cur?'cur':'',!cur&&g.get(x)?.k==='act'?'act':''].filter(Boolean).join(' '),el('span','',x));e.dataset.on=on.has(x)?1:0;return e};
+    return !cur&&b==='渠道管理'&&x==='电子游艺开关'?[li(),li()]:[li()]}),more?el('li','more','… 其余未列出'):null));
+  const c3=col('第三层：动作',near(acts,need,need,[...need][0]??acts[0],Math.max(6,need.size+1)),need);
+  if(!need.size)c3.querySelector('ul').prepend(el('li','more',g.get('')?.n.size?[...g.get('').n].join('；'):'勾到第二层即可'));
+  return el('div','tree',col('第一层：模块',near(TOP,[a],mods,a,7),mods,a),col('第二层：页面',near([...ALL.get(a).keys()],[b],pages,b,7),pages,b),c3);
+}
 function drawOut(){
   const t=merged(),own=new Set(S.sel.map(i=>byId.get(i).m+' › '+byId.get(i).p));
   const paths=[...t].flatMap(([k,g])=>[...g.keys()].map(c=>k+' › '+c)),d=paths.filter(p=>S.done.includes(p)).length;
@@ -84,15 +103,16 @@ function drawOut(){
   $('eN').textContent=paths.length?`已勾 ${d} / ${paths.length}`:'未选择';
   $('eN').className='badge mono'+(paths.length&&d===paths.length?' ok':'');
   for(const b of $('eRo').children)b.setAttribute('aria-pressed',(b.dataset.r==='1')===S.ro);
-  $('eTools').hidden=!S.sel.length;
+  for(const b of $('eView').children)b.setAttribute('aria-pressed',b.dataset.w===S.view);
+  $('eTools').hidden=!S.sel.length;$('eN').hidden=S.view==='map'&&paths.length>0;
   const lone=[...new Set(S.sel.map(i=>byId.get(i)).filter(f=>f.s&&byId.has([f.m,f.p,''].join('|'))&&!has([f.m,f.p,''].join('|'))).map(f=>[f.m,f.p,''].join('|')))]
     .filter(i=>{const f=byId.get(i);return!t.get(f.m+' › '+f.p)?.has('')});
   $('eHint').replaceChildren(...(lone.length?[el('span','','只选了子功能，还没选主页面：'+lone.map(i=>byId.get(i).p).join('、')),btn('btn s','加入主页面',()=>toggle(lone,true))]:[]));$('eHint').hidden=!lone.length;
-  $('eOut').replaceChildren(...(paths.length?[...t].map(([k,g])=>el('section','et',el('h3','',k,own.has(k)?null:el('span','badge','关联权限')),...[...g].map(([c,v])=>{
+  $('eOut').replaceChildren(...(paths.length&&S.view==='map'?[...t].map(([k,g],i)=>el('section','et',el('h3','',el('span','n',`${i+1}/${t.size}`),k,own.has(k)?null:el('span','badge','关联权限')),map(k,g,t))):paths.length?[...t].map(([k,g])=>el('section','et',el('h3','',k,own.has(k)?null:el('span','badge','关联权限')),...[...g].map(([c,v])=>{
     const p=k+' › '+c,i=el('input');i.type='checkbox';i.checked=S.done.includes(p);
     i.onchange=()=>{S.done=i.checked?[...S.done,p]:S.done.filter(x=>x!==p);save();const y=scrollY;drawOut();scrollTo(0,y);[...$('eOut').querySelectorAll('input')][paths.indexOf(p)]?.focus({preventScroll:true})};
     return el('label','',i,el('span','',c||'页面本身（第二层）',v.n.size?el('small','',[...v.n].join('；')):null),el('em',v.k,v.k==='view'?'查看':'操作'))}))):
-    [el('p','empty',S.sel.length?'所选功能没有查看类权限，请改选「全部权限」。':'从左侧选择要开放的功能，这里会列出全部要勾的权限，重复的会自动合并。')]));
+    [el('p','empty',S.sel.length?'所选功能没有查看类权限，请改选「全部权限」。':'从左侧选择要开放的功能，这里会直接显示配置图，重复的权限会自动合并。')]));
   const notes=S.sel.map(i=>byId.get(i)).filter(f=>f.notes.length);
   $('eNotes').replaceChildren(...notes.flatMap(f=>f.notes.map(n=>el('li','',el('b','',f.name+'：'),n))));$('eNoteBox').hidden=!notes.length;
 }
@@ -101,6 +121,7 @@ $('eCopy').onclick=async()=>{const b=$('eCopy');let ok=true;try{await navigator.
   b.textContent=ok?'已复制':'复制失败';setTimeout(()=>b.textContent='复制配置单',1500)};
 $('eClear').onclick=()=>{S.sel=[];S.done=[];save();drawList();drawOut()};
 $('eRo').onclick=e=>{const r=e.target.closest('button')?.dataset.r;if(r){S.ro=r==='1';save();drawOut()}};
+$('eView').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w){S.view=w;save();drawOut()}};
 $('eq').oninput=drawList;
 drawList();drawOut();
 
