@@ -28,6 +28,8 @@
 | 权限配置规范、排查 | `assets/perm.js`、`index.html` 的 `#vP` |
 | 颜色、字体 | `assets/theme.css`（与 GJ 运营工具台相同） |
 
+改了 `assets/` 里的 js 或 css 后，请把 `index.html` 里的 `?v=` 换成新的版本号，否则浏览器可能还在用旧档。
+
 在页面上新增的平台、游戏与最近复制的公告，只保存在当前浏览器。
 繁简转换使用 OpenCC，授权文件见 `assets/opencc/`。
 
