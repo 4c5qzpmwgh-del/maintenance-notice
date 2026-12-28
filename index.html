@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>维护公告生成器</title>
+<meta name="claude:search" content="维护公告模板工具：选平台、填游戏与时间，即时生成整体平台维护或单一游戏维护的文字公告，一键复制。左侧为选项，右侧红色告示墙上贴着白纸公告。可新增平台、手动改字、从最近复制的公告再次载入。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1b1112);--ink:light-dark(#241013,#f8eaea);--soft:light-dark(#7a5358,#c9a3a7);
+--line:light-dark(#e6cfd1,#4b2e32);--tint:light-dark(#fbeceb,#2b1a1c);
+--red:light-dark(#c4162a,#e2384b);--wall:light-dark(#c4162a,#6d101c);--wall2:light-dark(#a50f21,#560b15);
+--paper:light-dark(#fff,#fbf3f1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;background:none;border:0;border-radius:4px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{display:grid}
+form{padding:28px max(16px,4vw) 40px}
+h1{font-size:clamp(32px,4vw,44px);font-weight:900;line-height:1.05;margin:0 0 24px}
+fieldset{border:0;padding:0;margin:0 0 28px}
+legend,.lab{font-weight:700;padding:0;margin:0 0 10px;display:block}
+.modes{display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid var(--red);margin-bottom:28px}
+.modes button{font-weight:700;font-size:17px;border-radius:4px 4px 0 0;min-height:52px;color:var(--soft)}
+.modes [aria-pressed=true]{background:var(--red);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{border:1px solid var(--line);padding:6px 14px}
+.opts button:hover{border-color:var(--red)}
+.opts [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.opts span{display:flex}.opts span button:first-child{border-radius:4px 0 0 4px}
+.opts span .x{border-left:0;border-radius:0 4px 4px 0;padding:6px 12px;min-width:44px}
+.row{display:flex;gap:8px;margin-top:10px}
+.row input{flex:1}
+input{min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
+.plain{border:1px solid var(--ink);padding:6px 16px;flex:none}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+#chosen:not(:empty){margin-bottom:10px}
+#chosen button{background:var(--tint);border-color:var(--tint);font-weight:500}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.time .opts{flex-wrap:nowrap}
+.times{display:grid;gap:18px}
+#wall{background:var(--wall);padding:28px max(16px,4vw) 32px;color:#fff}
+.sheet{position:relative;background:var(--paper);color:#241013;padding:44px clamp(16px,2.4vw,32px) 20px;box-shadow:10px 12px 0 var(--wall2)}
+.sheet::before,.sheet::after{content:"";position:absolute;top:14px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7b9bd,#a50f21 65%);box-shadow:2px 3px 0 #0002}
+.sheet::before{left:16px}.sheet::after{right:16px}
+textarea{display:block;width:100%;border:0;resize:none;overflow:hidden;background:none;padding:0;font-size:16px;line-height:1.75;color:#241013}
+#wall :focus-visible{outline-color:#fff}.sheet textarea:focus-visible{outline:2px dashed #c4162a!important;outline-offset:6px}
+.act{display:grid;gap:8px;margin-top:28px}
+#msg{margin:0;min-height:1.55em;font-size:15px}
+#copy{background:#fff;color:#a50f21;font-weight:900;font-size:19px;min-height:58px}
+#copy[aria-disabled=true]{background:#ffffff2e;color:#fff;cursor:not-allowed}
+#undo{color:#fff;border:1px solid #ffffff90}
+#hist{margin-top:26px}
+#hist h2{font-size:18px;margin:0 0 6px}
+#hist ol{list-style:none;margin:0;padding:0}
+#hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid #ffffff55}
+#hist li button{text-align:left;color:#fff;padding:9px 0;font-size:15px}
+#hist li button+button{padding:9px 4px 9px 14px}
+#hist small{display:block;font-size:13px;color:#ffe1e1}
+#hist button:hover b{text-decoration:underline}
+@media(min-width:700px){
+main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}
+form,#wall{padding-left:clamp(20px,3vw,56px);padding-right:clamp(20px,3vw,56px)}
+.pin{position:sticky;top:28px}}
+@media(min-width:1700px){form{padding-left:calc(50vw - 830px)}}
+</style>
+</head>
+<body>
+<main>
+<form id="form" autocomplete="off">
+  <h1>维护公告</h1>
+  <div class="modes" id="modes">
+    <button type="button" data-v="p">整体平台维护</button><button type="button" data-v="g">单一游戏维护</button>
+  </div>
+  <fieldset>
+    <legend>平台名称</legend>
+    <div class="opts" id="plats"></div>
+    <div class="row"><input id="newPlat" aria-label="新增平台名称" placeholder="清单没有的平台，在此新增"><button type="button" class="plain" id="addPlat">新增</button></div>
+  </fieldset>
+  <fieldset id="gameBox">
+    <legend>游戏名称</legend>
+    <div class="opts" id="chosen"></div>
+    <div class="row" style="margin-top:0"><input id="game" aria-label="游戏名称" placeholder="例如：捕鱼大师、西游捕鱼"><button type="button" class="plain" id="addGame">加入</button></div>
+    <p class="hint">可一次贴上多款，用顿号、逗号或换行分隔。点已加入的游戏即可移除。</p>
+    <div id="recentBox"><p class="hint" style="margin-bottom:6px">此平台用过的游戏</p><div class="opts" id="recent"></div></div>
+  </fieldset>
+  <fieldset>
+    <legend>通知类型</legend>
+    <div class="opts" id="types"><button type="button" data-v="例行">例行维护通知</button><button type="button" data-v="临时">临时维护通知</button></div>
+  </fieldset>
+  <fieldset class="times">
+    <legend>维护时间（GMT+8）</legend>
+    <div><label class="lab" for="start">开始时间</label>
+      <div class="time"><div class="opts"><button type="button" id="now">即刻</button></div><input type="datetime-local" id="start"></div></div>
+    <div><label class="lab" for="end" id="endLab">结束时间</label>
+      <div class="time"><div class="opts"><button type="button" id="tbd">待定</button></div><input type="datetime-local" id="end"></div>
+      <div class="opts" id="durs" style="margin-top:10px"></div></div>
+  </fieldset>
+</form>
+<section id="wall" aria-label="公告预览"><div class="pin">
+  <div class="sheet"><textarea id="out" aria-label="公告内容，可直接修改" spellcheck="false" rows="14"></textarea></div>
+  <div class="act">
+    <p id="msg" role="status"></p>
+    <button type="button" id="copy">复制公告</button>
+    <button type="button" id="undo" hidden>还原手动修改</button>
+  </div>
+  <div id="hist" hidden><h2>最近复制</h2><ol id="list"></ol></div>
+</div></section>
+</main>
+<script>
+{
+// 新增固定平台：直接加在这里
+const PLATFORMS=['FG电子','开元棋牌','BG游戏','BG游戏 - 捕鱼','BG游戏 - 真人','Choice游戏','MG+','盛世棋牌','盛世电子','电子 - 皇冠体育','SABA体育','1Bet电子','LIVE体育','KY体育','熊猫体育'];
+const DURS=[[10,'10 分钟'],[30,'30 分钟'],[60,'1 小时'],[120,'2 小时'],[240,'4 小时']];
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mn_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('mn_'+k,JSON.stringify(v))}catch{}};
+// 时间一律当作 GMT+8 的字面值处理，不受电脑时区影响
+const ms=v=>Date.parse(v+':00Z'),val=t=>new Date(t).toISOString().slice(0,16);
+const nowMs=()=>Date.now()+288e5;
+const soon=()=>val(Math.ceil((nowMs()+72e5)/6e5)*6e5);
+const plus=(v,m)=>val(ms(v)+m*6e4);
+const fmt=v=>{const [,M,D,t]=/^\d+-(\d+)-(\d+)T(\d+:\d+)/.exec(v);return `${M}月${D}日 ${t} (GMT+8)`};
+
+const first=soon();
+let s={mode:'p',plat:'',games:[],
+  p:{type:'例行',now:false,start:first,tbd:false,end:plus(first,10)},
+  g:{type:'临时',now:true,start:first,tbd:true,end:plus(first,60)}};
+let edited=null,custom=load('plats',[]),used=load('games',{}),hist=load('hist',[]),timer;
+
+function build(){
+  const t=s[s.mode],P=`【${s.plat||'请选择平台'}】`;
+  const a=t.now?'即刻':t.start?fmt(t.start):'请填写',b=t.tbd?'待定':t.end?fmt(t.end):'请填写';
+  if(s.mode==='p')return `尊敬的客户您好，兹通知您 ${P}${t.type}维护通知
+
+维护平台：${P}
+开始时间：${a}
+结束时间：${b}
+
+温馨提醒: 
+◎维护期间内，维护产品将无法使用，请贵司关闭平台。
+◎维护时间有任何异动，将会另行通知。
+
+若有任何问题欢迎随时与我们联系，谢谢您！`;
+  return `尊敬的客户您好，兹通知您 ${P} 部份游戏 ${t.type}维护通知
+
+维护游戏：${(s.games.length?s.games:['请填写游戏']).map(g=>`【${g}】`).join('、')}
+
+开始时间：${a}
+完成时间：${b}
+
+温馨提醒: 
+◎维护期间内，上述公告产品将无法使用。
+◎维护时间有任何异动，将会另行通知。
+
+若有任何问题欢迎随时与我们联系，谢谢您！`;
+}
+function problem(){
+  const t=s[s.mode];
+  if(!s.plat)return '请先选择平台';
+  if(s.mode==='g'&&!s.games.length)return '请先加入维护游戏';
+  if(!t.now&&!t.start)return '请填写开始时间';
+  if(!t.tbd&&!t.end)return `请填写${s.mode==='p'?'结束':'完成'}时间`;
+  if(!t.tbd&&ms(t.end)<=(t.now?nowMs():ms(t.start)))return `${s.mode==='p'?'结束':'完成'}时间必须晚于开始时间`;
+  return '';
+}
+function status(){
+  const bad=problem(),t=s[s.mode];
+  $('copy').setAttribute('aria-disabled',!!bad);
+  $('undo').hidden=edited===null;
+  $('msg').textContent=bad||(edited!==null?'已手动修改；再变更选项会重新生成。':!t.now&&ms(t.start)<nowMs()?'注意：开始时间已经过了。':'');
+}
+function fit(){const o=$('out');o.style.height='auto';o.style.height=o.scrollHeight+'px'}
+function btn(text,on,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;if(on!==null)b.setAttribute('aria-pressed',on);if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b}
+function press(box,v){for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.v===v)}
+function draw(){
+  const t=s[s.mode];
+  press('modes',s.mode);press('types',t.type);
+  $('plats').replaceChildren(...[...PLATFORMS,...custom].map(p=>{
+    const b=btn(p,p===s.plat,()=>set(()=>s.plat=p));
+    if(PLATFORMS.includes(p))return b;
+    const w=document.createElement('span'),x=btn('×',null,()=>{custom=custom.filter(c=>c!==p);save('plats',custom);set(()=>{if(s.plat===p)s.plat=''})},'删除平台 '+p);
+    x.className='x';w.append(b,x);return w}));
+  $('gameBox').hidden=s.mode==='p';
+  $('chosen').replaceChildren(...s.games.map(g=>btn(g+'  ×',null,()=>set(()=>s.games=s.games.filter(x=>x!==g)),'移除 '+g)));
+  const r=(Object.hasOwn(used,s.plat)?used[s.plat]:[]).filter(g=>!s.games.includes(g));
+  $('recentBox').hidden=!r.length;
+  $('recent').replaceChildren(...r.map(g=>btn(g,null,()=>set(()=>s.games.push(g)))));
+  $('now').setAttribute('aria-pressed',t.now);$('tbd').setAttribute('aria-pressed',t.tbd);
+  const a=t.now?'':t.start,b=t.tbd?'':t.end;
+  if($('start').value!==a)$('start').value=a;
+  if($('end').value!==b)$('end').value=b;
+  $('endLab').textContent=s.mode==='p'?'结束时间':'完成时间';
+  $('durs').hidden=t.now;
+  $('durs').replaceChildren(...DURS.map(([m,l])=>btn(l,!t.now&&!t.tbd&&!!t.start&&t.end===plus(t.start,m),()=>set(()=>{if(!t.start)t.start=soon();t.end=plus(t.start,m);t.tbd=false}))));
+  $('list').replaceChildren(...hist.map((h,i)=>{
+    const li=document.createElement('li'),b=btn('',null,()=>{s=structuredClone(h.s);edited=h.text===build()?null:h.text;draw()}),n=document.createElement('b'),k=document.createElement('small');
+    n.textContent=h.s.plat+(h.s.mode==='g'?'：'+h.s.games.join('、'):'');k.textContent=`${h.s[h.s.mode].type}维护，${h.at} 复制`;b.append(n,k);
+    li.append(b,btn('删除',null,()=>{hist.splice(i,1);save('hist',hist);draw()},'删除记录 '+n.textContent));return li}));
+  $('hist').hidden=!hist.length;
+  $('out').value=edited??build();fit();status();snap();
+}
+function set(fn){const el=document.activeElement,box=el?.closest?.('.opts'),i=box?[...box.querySelectorAll('button')].indexOf(el):-1;
+  fn();edited=null;draw();
+  if(i>=0&&!el.isConnected){const l=box.querySelectorAll('button');l[Math.min(i,l.length-1)]?.focus({preventScroll:true})}}
+const snap=()=>window.claude?.hot?.snapshot(()=>({s,edited}));
+const clean=v=>v.replace(/[【】]/g,' ').replace(/\s+/g,' ').trim();
+
+$('modes').onclick=e=>{const v=e.target.dataset.v;if(v)set(()=>s.mode=v)};
+$('types').onclick=e=>{const v=e.target.dataset.v;if(v)set(()=>s[s.mode].type=v)};
+$('now').onclick=()=>set(()=>{const t=s[s.mode];t.now=!t.now;
+  if(t.now)t.type='临时';else{t.start=soon();if(!t.tbd)t.end=plus(t.start,60)}});
+$('tbd').onclick=()=>set(()=>{const t=s[s.mode];t.tbd=!t.tbd;if(!t.tbd)t.end=plus(t.now||!t.start?val(nowMs()):t.start,60)});
+$('start').oninput=e=>{const v=e.target.value;set(()=>{const t=s[s.mode];
+  // 改开始时间时，保留原本的维护时长
+  if(v&&t.start&&t.end&&!t.now&&!t.tbd&&ms(t.end)>ms(t.start))t.end=val(ms(v)+ms(t.end)-ms(t.start));
+  if(v||!t.now){t.start=v;t.now=false}})};
+$('end').oninput=e=>{const v=e.target.value;set(()=>{const t=s[s.mode];if(v||!t.tbd){t.end=v;t.tbd=false}})};
+function addPlat(){const v=clean($('newPlat').value);if(!v)return;
+  if(!PLATFORMS.includes(v)&&!custom.includes(v)){custom.push(v);save('plats',custom)}
+  $('newPlat').value='';set(()=>s.plat=v)}
+function addGame(){const l=$('game').value.replace(/】\s*【/g,'、').split(/[、，,;；\n\t]+/).map(clean).filter(Boolean);if(!l.length)return;
+  $('game').value='';set(()=>s.games=[...new Set([...s.games,...l])]);$('game').focus()}
+$('addPlat').onclick=addPlat;$('addGame').onclick=addGame;
+for(const [i,f] of [['newPlat',addPlat],['game',addGame]])$(i).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();f()}};
+// 单行输入框会吃掉换行，贴上时先转成顿号
+$('game').onpaste=e=>{const v=e.clipboardData.getData('text');if(/[\r\n\t]/.test(v)){e.preventDefault();$('game').setRangeText(v.trim().replace(/[\r\n\t]+/g,'、'),$('game').selectionStart,$('game').selectionEnd,'end')}};
+$('form').onsubmit=e=>e.preventDefault();
+$('out').oninput=()=>{edited=$('out').value===build()?null:$('out').value;fit();status();snap()};
+$('undo').onclick=()=>set(()=>{});
+$('copy').onclick=async()=>{
+  // 输入框里还没按「加入」的游戏，先提醒，避免漏发
+  if(s.mode==='g'&&$('game').value.trim()){$('msg').textContent='还有游戏未按「加入」';$('game').focus();return}
+  status();if(problem())return;
+  const text=$('out').value;let ok=true;
+  try{await navigator.clipboard.writeText(text)}catch{$('out').select();ok=document.execCommand('copy')}
+  if(!ok){$('msg').textContent='浏览器不允许复制，已选取全文，请按 Ctrl+C';return}
+  if(s.mode==='g'){used[s.plat]=[...new Set([...s.games,...(Object.hasOwn(used,s.plat)?used[s.plat]:[])])].slice(0,20);save('games',used)}
+  hist=[{s:structuredClone(s),text,at:fmt(val(nowMs())).replace(' (GMT+8)','')},...hist.filter(h=>h.text!==text)].slice(0,10);save('hist',hist);
+  draw();$('copy').textContent='已复制';clearTimeout(timer);timer=setTimeout(()=>$('copy').textContent='复制公告',1800);
+};
+addEventListener('resize',fit);document.fonts?.ready.then(fit);
+const boot=d=>{if(d?.s){s=d.s;edited=d.edited??null}draw()};
+draw();
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else if(window.claude?.hot?.data)boot(window.claude.hot.data);
+}
+</script>
+</body>
+</html>
