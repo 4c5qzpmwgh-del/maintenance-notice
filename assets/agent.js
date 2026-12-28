@@ -146,15 +146,17 @@ $('xCopy').onclick=async()=>{const b=$('xCopy');let ok=true;try{await navigator.
   b.textContent=ok?'已复制':'复制失败';setTimeout(()=>b.textContent='复制排查结果',1500)};
 drawCase();
 
-/* ---------- 分页：#notice #ticket #agent #agent-calc #agent-check ---------- */
+/* ---------- 分页：#notice #ticket #agent[-calc|-check] #perm[-find|-check] ---------- */
 function view(){
-  const h=location.hash.slice(1),tab=h.startsWith('agent')?'agent':h==='ticket'?'ticket':'notice';
-  $('vN').hidden=tab!=='notice';$('vT').hidden=tab!=='ticket';$('vA').hidden=tab!=='agent';
+  const h=location.hash.slice(1),tab=['ticket','agent','perm'].find(t=>h===t||h.startsWith(t+'-'))||'notice';
+  for(const [v,t] of [['vN','notice'],['vT','ticket'],['vA','agent'],['vP','perm']])$(v).hidden=tab!==t;
   for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.hash==='#'+tab);
-  const sub=h==='agent-calc'||h==='agent-check'?h:'agent';
-  for(const b of $('aModes').children){const on=b.dataset.v===sub;b.setAttribute('aria-pressed',on);$('p-'+b.dataset.v).hidden=!on}
+  for(const [id,t] of [['aModes','agent'],['eModes','perm']]){
+    const sub=$('p-'+h)&&h.startsWith(t)?h:t;
+    for(const b of $(id).children){const on=b.dataset.v===sub;b.setAttribute('aria-pressed',on);$('p-'+b.dataset.v).hidden=!on}
+  }
   dispatchEvent(new Event('resize'));
 }
-$('aModes').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)location.hash=v};
+for(const id of ['aModes','eModes'])$(id).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)location.hash=v};
 addEventListener('hashchange',()=>{view();scrollTo(0,0)});view();
 }
