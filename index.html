@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>维护公告生成器</title>
-<meta name="claude:search" content="维护公告系统：选平台、输入或批量贴上游戏、设定 GMT+8 时间，自动判定例行或临时维护，即时生成整体平台维护或单一游戏维护公告并一键复制。奶白底、石墨黑、信号橙的运营控制台风格，附发送前检查与最近发送记录。">
+<meta name="claude:search" content="维护公告系统：选平台、输入或批量贴上游戏、设定 GMT+8 时间，自动判定例行或临时维护，即时生成整体平台维护或单一游戏维护公告并一键复制。奶白底、石墨黑、信号橙的运营控制台风格，附发送前检查与最近发送记录。另有工单流程分页：需求单、异常单、电子单的开单流程图与勾选清单，可同时追踪多张工单。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="assets/theme.css">
@@ -107,8 +107,74 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 .hist b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{color:var(--c-muted);font-size:13px}
 @media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.col{display:contents}.hist{order:1}}
+/* 分页导航 */
+#nav{display:flex;align-self:stretch;margin-left:16px}
+#nav a{position:relative;display:flex;align-items:center;gap:8px;padding:0 14px;color:#a3a097;font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+#nav i{font:400 10.5px var(--f-mono)}
+#nav a:hover,#nav [aria-current]{color:#f9f8f4;background:#1e1e1d}
+#nav [aria-current] i{color:var(--c-accent)}
+#nav [aria-current]::after{content:"";position:absolute;inset:auto 0 -3px;height:3px;background:#f9f8f4}
+/* 工单流程 */
+.prog{height:4px;background:var(--c-bg-deep);margin-top:6px;padding:0!important;border:0!important}.prog i{display:block;height:100%;background:var(--c-accent)}
+#flow{display:flex;align-items:flex-start}
+#flow li{flex:1;position:relative;padding-right:26px;text-align:center}
+#flow li.ask{flex:1.25}
+#flow li:last-child{padding-right:0}
+#flow li:not(:last-child)::before{content:"";position:absolute;top:35px;right:0;width:26px;height:2px;background:var(--c-line-2)}
+#flow li:not(:last-child)::after{content:"";position:absolute;top:31px;right:0;border:5px solid transparent;border-left:7px solid var(--c-line-2);border-right:0}
+#flow li.done:not(:last-child)::before{background:var(--c-ink)}#flow li.done:not(:last-child)::after{border-left-color:var(--c-ink)}
+.node{width:100%;height:72px;border:1px solid var(--c-line-2);border-radius:2px;background:#fff;font-size:13px;font-weight:700;line-height:1.35;padding:6px;color:var(--c-ink)}
+.node:disabled{cursor:default;border-radius:36px}
+.done .node{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}
+.now .node{border-color:var(--c-accent);box-shadow:0 0 0 2px var(--c-accent)}
+.off .node{opacity:.4}
+.ask .node{border:0;box-shadow:none;position:relative;isolation:isolate;padding:6px 20px;background:none}
+.ask .node::before,.ask .node::after{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--c-line-2);z-index:-2}
+.ask .node::after{inset:2px 5px;background:#fff;z-index:-1}
+.ask.now .node::before{background:var(--c-accent)}.ask.done .node::before,.ask.done .node::after{background:var(--c-ink)}
+#flow small{display:block;margin-top:7px;font-size:12px;color:var(--c-muted)}
+.br{display:grid;gap:5px;margin-top:9px;padding-top:9px;position:relative}
+.br::before{content:"";position:absolute;top:-9px;left:50%;height:18px;border-left:2px dashed var(--c-line-2)}
+.br button{border:1px solid var(--c-line);background:var(--c-surface-2);border-radius:2px;padding:5px 6px;font-size:12px;position:relative}
+.br button:hover{border-color:var(--c-ink)}
+.br .on{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface);font-weight:700}
+.br em{display:block;font-style:normal;font-size:12px;color:var(--c-danger)}.br .on em{color:#ffc59e}
+.off .br{opacity:.4;pointer-events:none}
+.stp{border-left:2px solid var(--c-line);padding:0 0 18px 20px;margin-left:11px}
+.stp.done{border-color:var(--c-ink)}
+.stp h3{font-size:14px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.stp h3 .n{width:24px;height:24px;margin-left:-33px;display:grid;place-items:center;font-size:11px;background:var(--c-surface);border:1px solid var(--c-line-2);flex:none}
+.stp.done h3 .n{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}
+.stp.now h3 .n{background:var(--c-accent);border-color:var(--c-accent);color:#111}
+.stp.off{opacity:.55}
+.stp label{display:flex;gap:11px;align-items:flex-start;padding:9px 12px;border:1px solid var(--c-line);background:#fff;margin-top:-1px;cursor:pointer}
+.stp label:hover{background:var(--c-surface-2)}
+.stp label:has(:checked){background:var(--c-ok-bg)}
+.stp input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--c-ok)!important}
+.stp label span{flex:1;overflow-wrap:anywhere}.stp small{display:block;font-size:12px;color:var(--c-muted)}
+.stp time{font-size:12px;color:var(--c-ok);white-space:nowrap}
+.opt{display:flex;flex-wrap:wrap;gap:8px}
+.opt button{flex:1 1 150px;text-align:left;border:1px solid var(--c-line-2);background:#fff;border-radius:2px;padding:9px 12px;font-weight:600;min-height:44px}
+.opt button small{font-weight:400}.opt button:hover{border-color:var(--c-ink)}
+.opt [aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}.opt [aria-pressed=true] small{color:#c9c6bc}
+#kFin{flex:1;min-height:48px;font-size:15px}#kMsg{font-size:13px;color:var(--c-accent-2);margin-top:10px}
+#kOut{margin:18px 0 0;border-top:2px solid var(--c-ink)}
+#kOut div{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:10px;align-items:start;border-bottom:1px solid var(--c-line);padding:9px 0;font-size:13px}
+#kOut dt{color:var(--c-muted)}#kOut dd{margin:0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.hist2 li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--c-line);padding:4px 8px}
+.hist2 .cur{background:var(--c-surface-2);box-shadow:inset 0 0 0 1px var(--c-ink)}
+.hist2 .go{flex:1;border:0;background:none;text-align:left;padding:6px 0}.hist2 .go b{display:block;font-weight:600;overflow-wrap:anywhere}.hist2 small{font-size:12px;color:var(--c-muted)}
+.hist2 summary{cursor:pointer;padding:12px 8px 8px;font-size:13px;font-weight:600}
+@media(max-width:1000px){.hist2{order:1}
+#flow{flex-direction:column}#flow li,#flow li:last-child{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 14px;align-items:center;padding:0 0 22px}
+#flow li:last-child{padding-bottom:0}
+#flow li:not(:last-child)::before{top:auto;bottom:0;right:auto;left:calc(23.8% - 4px);width:2px;height:22px}
+#flow li:not(:last-child)::after{top:auto;bottom:0;right:auto;left:calc(23.8% - 8px);border:5px solid transparent;border-top:7px solid var(--c-line-2);border-bottom:0}
+#flow li.done:not(:last-child)::after{border-color:var(--c-ink) transparent transparent}
+#flow small{text-align:left;margin:0}.br{margin:0;padding:0}.br::before{top:50%;left:-14px;height:0;width:14px;border:0;border-top:2px dashed var(--c-line-2)}}
 @media(max-width:640px){
-.bar{padding:0 16px}#clock span{display:none}main{padding:18px 16px 40px}
+#nav{margin-left:auto}#nav a{padding:0 10px}#clock,.bar b{display:none}
+.bar{padding:0 16px}main{padding:18px 16px 40px}
 .card{padding:16px}.read{grid-template-columns:1fr 1fr}.read div{padding:10px 14px}.read div:nth-child(3){border-left:0}.read div:nth-child(n+3){border-top:1px solid var(--c-line)}.read strong{font-size:16px}
 .tool-head .seg{width:100%}.seg button{padding:10px 6px}
 .two{grid-template-columns:minmax(0,1fr)}#checks{grid-template-columns:minmax(0,1fr)}
@@ -119,8 +185,8 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 </style>
 </head>
 <body>
-<div class="bar"><span class="mark">GJ</span><b>Fusion 公告<small>NOTICE CONSOLE</small></b><div id="clock" class="mono"></div></div>
-<main>
+<div class="bar"><span class="mark">GJ</span><b>Fusion 工具台<small>OPS CONSOLE</small></b><nav id="nav"><a href="#notice"><i>01</i>维护公告</a><a href="#ticket"><i>02</i>工单流程</a></nav><div id="clock" class="mono"></div></div>
+<main id="vN">
 <div class="tool-head">
   <div><span class="tool-code">Fusion notice</span><h1>Fusion 公告系统</h1><p id="sub"></p></div>
   <div class="seg" id="modes"><button type="button" data-v="p"><i>A</i>整体平台维护</button><button type="button" data-v="g"><i>B</i>单一游戏维护</button></div>
@@ -169,6 +235,39 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
     <div class="send"><button type="button" class="btn k" id="copy">一键复制公告</button><button type="button" class="btn" id="undo" hidden>还原修改</button><button type="button" class="btn" id="txt">导出 TXT</button></div>
     <p id="msg" role="status"></p>
   </section>
+</div>
+</div>
+</main>
+<main id="vT" hidden>
+<div class="tool-head">
+  <div><span class="tool-code">Ticket flow</span><h1>工单流程</h1><p>依流程图逐步确认，完成一项勾一项；进度自动保存在此浏览器。</p></div>
+  <div class="seg" id="kTypes"><button type="button" data-v="req"><i>A</i>需求单</button><button type="button" data-v="bug"><i>B</i>异常单</button><button type="button" data-v="game"><i>C</i>电子单</button></div>
+</div>
+<section class="read" aria-label="工单摘要">
+  <div><span>目前工单</span><strong id="k1"></strong></div>
+  <div><span>单别</span><strong id="k2"></strong></div>
+  <div><span>下一步</span><strong id="k3"></strong></div>
+  <div><span>完成进度</span><strong id="k4" class="n"></strong><div class="prog"><i id="kBar"></i></div></div>
+</section>
+<section class="card" style="margin-bottom:20px"><div class="ch"><h2><span class="n">01</span>开单流程图</h2><span class="badge">点步骤可跳到勾选项目</span></div><ol id="flow"></ol></section>
+<div class="grid">
+<div class="col">
+  <section class="card"><div class="ch"><h2><span class="n">02</span>勾选项目</h2><div class="end"><button type="button" class="btn s d" id="kClear">清除勾选</button></div></div>
+    <div id="kSteps"></div>
+    <div class="send"><button type="button" class="btn k" id="kFin"></button></div><p id="kMsg" role="status"></p></section>
+</div>
+<div class="col">
+  <section class="card"><div class="ch"><h2><span class="n">03</span>开单内容</h2></div>
+    <div class="two">
+      <div><label class="lab" for="kSite" id="kSiteL"></label><input class="in" id="kSite" autocomplete="off"></div>
+      <div><label class="lab" for="kNo">工单编号</label><input class="in" id="kNo" autocomplete="off" placeholder="FUSION-"></div>
+    </div>
+    <div style="margin-top:12px"><label class="lab" for="kDesc" id="kDescL"></label><input class="in" id="kDesc" autocomplete="off"></div>
+    <div id="kDateBox" style="margin-top:12px"><label class="lab" for="kDate">上架／下架日期</label><input class="in" type="date" id="kDate"></div>
+    <div id="kVerBox" style="margin-top:14px"><span class="lab">反馈版本<small>可多选</small></span><div class="pills" id="kVers"></div></div>
+    <dl id="kOut"></dl></section>
+  <section class="card hist2"><div class="ch"><h2><span class="n">04</span>工单列表</h2><span class="badge mono" id="kN"></span><div class="end"><button type="button" class="btn s" id="kNew">新增工单</button></div></div>
+    <ol id="kList"></ol><details id="kDoneBox"><summary id="kDoneN"></summary><ol id="kDone"></ol></details></section>
 </div>
 </div>
 </main>
@@ -377,5 +476,6 @@ draw();
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else if(window.claude?.hot?.data)boot(window.claude.hot.data);
 }
 </script>
+<script src="assets/tickets.js"></script>
 </body>
 </html>
