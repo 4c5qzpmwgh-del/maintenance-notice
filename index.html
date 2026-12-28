@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>维护公告生成器</title>
-<meta name="claude:search" content="维护公告系统：选平台、输入或批量贴上游戏、设定 GMT+8 时间，自动判定例行或临时维护，即时生成整体平台维护或单一游戏维护公告并一键复制。奶白底、石墨黑、信号橙的运营控制台风格，附发送前检查与最近发送记录。另有工单流程分页：需求单、异常单、电子单的开单流程图与勾选清单，可同时追踪多张工单。">
+<meta name="claude:search" content="维护公告系统：选平台、输入或批量贴上游戏、设定 GMT+8 时间，自动判定例行或临时维护，即时生成整体平台维护或单一游戏维护公告并一键复制。奶白底、石墨黑、信号橙的运营控制台风格，附发送前检查与最近发送记录。另有工单流程分页：需求单、异常单、电子单的开单流程图与勾选清单，可同时追踪多张工单。代理说明分页含特殊代理与任务号操作说明、返佣计算器与互动排查流程。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="assets/theme.css">
@@ -27,7 +27,7 @@ main{max-width:1508px;margin:auto;padding:24px 24px 48px}
 .seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--c-line-2);background:var(--c-surface-2);border-radius:2px}
 .seg button{border:0;background:none;padding:9px 16px;font-weight:600;color:var(--c-muted);flex:1;white-space:nowrap}
 .seg button:hover{color:var(--c-ink)}
-.seg [aria-pressed=true]{background:var(--c-ink);color:var(--c-surface)}
+.seg [aria-pressed=true],.seg button[aria-pressed=true]:hover{background:var(--c-ink);color:var(--c-surface)}
 .seg i{font:400 10px var(--f-mono);margin-right:8px;opacity:.7}
 /* 状态读数 */
 .read{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;background:var(--c-surface);border:1px solid var(--c-line);border-radius:2px;margin-bottom:18px}
@@ -116,13 +116,13 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 #nav [aria-current]::after{content:"";position:absolute;inset:auto 0 -3px;height:3px;background:#f9f8f4}
 /* 工单流程 */
 .prog{height:4px;background:var(--c-bg-deep);margin-top:6px;padding:0!important;border:0!important}.prog i{display:block;height:100%;background:var(--c-accent)}
-#flow{display:flex;align-items:flex-start}
-#flow li{flex:1;position:relative;padding-right:26px;text-align:center}
-#flow li.ask{flex:1.25}
-#flow li:last-child{padding-right:0}
-#flow li:not(:last-child)::before{content:"";position:absolute;top:35px;right:0;width:26px;height:2px;background:var(--c-line-2)}
-#flow li:not(:last-child)::after{content:"";position:absolute;top:31px;right:0;border:5px solid transparent;border-left:7px solid var(--c-line-2);border-right:0}
-#flow li.done:not(:last-child)::before{background:var(--c-ink)}#flow li.done:not(:last-child)::after{border-left-color:var(--c-ink)}
+.flow{display:flex;align-items:flex-start}
+.flow li{flex:1;position:relative;padding-right:26px;text-align:center}
+.flow li.ask{flex:1.25}
+.flow li:last-child{padding-right:0}
+.flow li:not(:last-child)::before{content:"";position:absolute;top:35px;right:0;width:26px;height:2px;background:var(--c-line-2)}
+.flow li:not(:last-child)::after{content:"";position:absolute;top:31px;right:0;border:5px solid transparent;border-left:7px solid var(--c-line-2);border-right:0}
+.flow li.done:not(:last-child)::before{background:var(--c-ink)}.flow li.done:not(:last-child)::after{border-left-color:var(--c-ink)}
 .node{width:100%;height:72px;border:1px solid var(--c-line-2);border-radius:2px;background:#fff;font-size:13px;font-weight:700;line-height:1.35;padding:6px;color:var(--c-ink)}
 .node:disabled{cursor:default;border-radius:36px}
 .done .node{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}
@@ -132,7 +132,7 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 .ask .node::before,.ask .node::after{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--c-line-2);z-index:-2}
 .ask .node::after{inset:2px 5px;background:#fff;z-index:-1}
 .ask.now .node::before{background:var(--c-accent)}.ask.done .node::before,.ask.done .node::after{background:var(--c-ink)}
-#flow small{display:block;margin-top:7px;font-size:12px;color:var(--c-muted)}
+.flow small{display:block;margin-top:7px;font-size:12px;color:var(--c-muted)}
 .br{display:grid;gap:5px;margin-top:9px;padding-top:9px;position:relative}
 .br::before{content:"";position:absolute;top:-9px;left:50%;height:18px;border-left:2px dashed var(--c-line-2)}
 .br button{border:1px solid var(--c-line);background:var(--c-surface-2);border-radius:2px;padding:5px 6px;font-size:12px;position:relative}
@@ -166,12 +166,12 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 .hist2 .go{flex:1;border:0;background:none;text-align:left;padding:6px 0}.hist2 .go b{display:block;font-weight:600;overflow-wrap:anywhere}.hist2 small{font-size:12px;color:var(--c-muted)}
 .hist2 summary{cursor:pointer;padding:12px 8px 8px;font-size:13px;font-weight:600}
 @media(max-width:1000px){.hist2{order:1}
-#flow{flex-direction:column}#flow li,#flow li:last-child{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 14px;align-items:center;padding:0 0 22px}
-#flow li:last-child{padding-bottom:0}
-#flow li:not(:last-child)::before{top:auto;bottom:0;right:auto;left:calc(23.8% - 4px);width:2px;height:22px}
-#flow li:not(:last-child)::after{top:auto;bottom:0;right:auto;left:calc(23.8% - 8px);border:5px solid transparent;border-top:7px solid var(--c-line-2);border-bottom:0}
-#flow li.done:not(:last-child)::after{border-color:var(--c-ink) transparent transparent}
-#flow small{text-align:left;margin:0}.br{margin:0;padding:0}.br::before{top:50%;left:-14px;height:0;width:14px;border:0;border-top:2px dashed var(--c-line-2)}}
+.flow{flex-direction:column}.flow li,.flow li:last-child{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 14px;align-items:center;padding:0 0 22px}
+.flow li:last-child{padding-bottom:0}
+.flow li:not(:last-child)::before{top:auto;bottom:0;right:auto;left:calc(23.8% - 4px);width:2px;height:22px}
+.flow li:not(:last-child)::after{top:auto;bottom:0;right:auto;left:calc(23.8% - 8px);border:5px solid transparent;border-top:7px solid var(--c-line-2);border-bottom:0}
+.flow li.done:not(:last-child)::after{border-color:var(--c-ink) transparent transparent}
+.flow small{text-align:left;margin:0}.br{margin:0;padding:0}.br::before{top:50%;left:-14px;height:0;width:14px;border:0;border-top:2px dashed var(--c-line-2)}}
 @media(max-width:640px){
 #nav{margin-left:auto}#nav a{padding:0 10px}#clock,.bar b{display:none}
 .bar{padding:0 16px}main{padding:18px 16px 40px}
@@ -182,10 +182,43 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
 .pill,.btn,.btn.s{min-height:40px}.in,#out{font-size:16px}
 #lib{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
 .hist li{grid-template-columns:minmax(0,1fr) auto auto}.hist b{grid-column:1/-1;grid-row:1;white-space:normal}.hist li .badge{display:none}}
+/* 代理说明 */
+.diff{width:100%;border-collapse:collapse}.diff th,.diff td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--c-line);vertical-align:top}
+.diff thead th{border-bottom-color:var(--c-ink);font-size:15px}.diff tbody th{width:110px;font-weight:400;color:var(--c-muted)}.diff td{font-weight:500}
+#gList{columns:2;column-gap:20px}
+.gd{break-inside:avoid;margin-bottom:20px;scroll-margin-top:16px}
+.gd h3{font-size:16px;font-weight:800;margin:0 0 10px}
+.gd ol{list-style:decimal;padding-left:22px}.gd li{padding:3px 0}.gd li::marker{font:700 12px var(--f-mono);color:var(--c-accent-2)}
+.tip{background:var(--c-surface-2);border:1px solid var(--c-line);padding:9px 12px;margin-top:10px;font-size:13px}
+.shots{display:flex;gap:10px;margin-top:12px}.shot{flex:1;border:1px solid var(--c-line);background:#fff;padding:0;font-size:12px;color:var(--c-muted);display:flex;flex-direction:column}
+.shot:hover{border-color:var(--c-ink)}.shot img{width:100%;height:150px;object-fit:cover;object-position:top;display:block}.shot span{padding:6px;border-top:1px solid var(--c-line)}
+#zoom{border:0;padding:0;background:#111;color:#f9f8f4;max-width:min(96vw,1200px);max-height:94vh;cursor:zoom-out}#zoom::backdrop{background:#000b}#zImg{display:block;max-width:100%;max-height:86vh;margin:auto}#zoom p{padding:9px 14px;font-size:13px}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.rule{background:var(--c-ink);color:var(--c-surface);padding:12px 14px;font-weight:700}
+.note{margin:10px 0 16px;font-size:13px;color:var(--c-muted)}
+.lv{border:1px solid var(--c-line);padding:12px 14px;margin-bottom:12px}.lv>b{display:block;margin-bottom:6px}.calc .two .lab{min-height:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.out{margin-top:16px;border-top:2px solid var(--c-ink)}.out div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--c-line);padding:9px 0;font-size:13px}.out strong{margin-left:auto;font-size:15px}.out .sum strong{font-size:21px;color:var(--c-accent-2)}.out .empty{padding:9px 0}
+.msg{font-size:13px;color:var(--c-accent-2);margin-top:10px}
+#cTree{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px;margin-top:18px}#cTree .top{grid-column:1/-1;padding:0 25%}.leg{display:grid;gap:20px}
+.nd{width:100%;border:1px solid var(--c-line-2);background:#fff;border-radius:2px;padding:7px 4px;position:relative;min-height:52px}.nd b{display:block;font:700 16px/1.2 var(--f-mono)}.nd small{font-size:12px;color:var(--c-muted)}
+.nd:hover{border-color:var(--c-ink)}.leg .nd::before{content:"";position:absolute;bottom:100%;left:50%;height:20px;border-left:2px solid var(--c-line-2)}
+.nd.me{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}.nd.me small{color:#c9c6bc}.nd.u1{background:var(--c-accent);border-color:var(--c-accent);color:#111}.nd.u1 small{color:#111}.nd.u2{background:#ffc59e;border-color:var(--c-accent)}.nd.u2 small{color:var(--c-ink)}
+#xCases{display:grid;grid-template-columns:2fr 1fr;gap:24px}.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pick button{text-align:left;border:1px solid var(--c-line);background:var(--c-surface-2);border-radius:2px;padding:10px 12px;font-weight:600;min-height:44px}.pick button:hover{border-color:var(--c-ink)}.pick [aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}
+#xFlow div.node{display:grid;place-items:center;background:none}#xFlow .node span{max-width:120px}#xFlow .ask .node{height:92px}#xFlow li:not(.ask) .node{height:92px}
+#xFlow li:not(:last-child)::before{top:45px}#xFlow li:not(:last-child)::after{top:41px}.br .go{color:var(--c-muted)}.br .on .go{color:#c9c6bc}
+#xRes{margin-top:22px;border:1px solid var(--c-line-2);background:var(--c-surface-2);padding:16px 18px}#xRes b{font-size:13px;color:var(--c-muted)}#xRes p{font-size:17px;font-weight:700;margin:4px 0 0;max-width:60em}#xRes .btn{margin:12px 8px 0 0}
+#xRes.act{background:#fff;border:2px solid var(--c-accent)}#xRes.fine{background:var(--c-ok-bg);border:2px solid var(--c-ok)}
+#xLogBox{margin-top:16px}#xLog li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--c-line);padding:7px 0;font-size:13px}#xLogBox .btn{margin-top:12px}
+@media(max-width:1200px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){#xCases{grid-template-columns:minmax(0,1fr)}#xFlow li:not(:last-child)::before,#xFlow li:not(:last-child)::after{top:auto}}
+@media(max-width:800px){#gList{columns:1}}
+@media(max-width:640px){#nav i{display:none}#nav a{padding:0 9px!important;font-size:13px!important}.diff thead{display:none}.diff tr{display:block;border-bottom:1px solid var(--c-line);padding:8px 0}.diff th,.diff td{display:block;width:auto!important;border:0;padding:2px 0}.diff tbody th{font-weight:700;color:var(--c-ink)}.diff td::before{content:attr(data-l) "：";color:var(--c-muted);font-weight:400}.three .lab{font-size:12px}}
 </style>
 </head>
 <body>
-<div class="bar"><span class="mark">GJ</span><b>Fusion 工具台<small>OPS CONSOLE</small></b><nav id="nav"><a href="#notice"><i>01</i>维护公告</a><a href="#ticket"><i>02</i>工单流程</a></nav><div id="clock" class="mono"></div></div>
+<div class="bar"><span class="mark">GJ</span><b>Fusion 工具台<small>OPS CONSOLE</small></b><nav id="nav"><a href="#notice"><i>01</i>维护公告</a><a href="#ticket"><i>02</i>工单流程</a><a href="#agent"><i>03</i>代理说明</a></nav><div id="clock" class="mono"></div></div>
 <main id="vN">
 <div class="tool-head">
   <div><span class="tool-code">Fusion notice</span><h1>Fusion 公告系统</h1><p id="sub"></p></div>
@@ -249,7 +282,7 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
   <div><span>下一步</span><strong id="k3"></strong></div>
   <div><span>完成进度</span><strong id="k4" class="n"></strong><div class="prog"><i id="kBar"></i></div></div>
 </section>
-<section class="card" style="margin-bottom:20px"><div class="ch"><h2><span class="n">01</span>开单流程图</h2><span class="badge">点步骤可跳到勾选项目</span></div><ol id="flow"></ol></section>
+<section class="card" style="margin-bottom:20px"><div class="ch"><h2><span class="n">01</span>开单流程图</h2><span class="badge">点步骤可跳到勾选项目</span></div><ol id="flow" class="flow"></ol></section>
 <div class="grid">
 <div class="col">
   <section class="card"><div class="ch"><h2><span class="n">02</span>勾选项目</h2><div class="end"><button type="button" class="btn s d" id="kClear">清除勾选</button></div></div>
@@ -270,6 +303,44 @@ textarea.in{display:block;resize:vertical;line-height:1.6}
     <ol id="kList"></ol><details id="kDoneBox"><summary id="kDoneN"></summary><ol id="kDone"></ol></details></section>
 </div>
 </div>
+</main>
+<main id="vA" hidden>
+<div class="tool-head">
+  <div><span class="tool-code">Agent guide</span><h1>代理说明</h1><p>特殊代理与任务号的操作方式、返佣算法，以及常见问题的排查步骤。</p></div>
+  <div class="seg" id="aModes"><button type="button" data-v="agent"><i>A</i>操作说明</button><button type="button" data-v="agent-calc"><i>B</i>返佣计算</button><button type="button" data-v="agent-check"><i>C</i>排查流程</button></div>
+</div>
+<div id="p-agent">
+  <section class="card"><div class="ch"><h2><span class="n">01</span>特殊代理与任务号的差异</h2></div>
+    <table class="diff"><thead><tr><th></th><th>特殊代理</th><th>任务号</th></tr></thead><tbody id="gDiff"></tbody></table></section>
+  <section class="card" style="margin:20px 0"><div class="ch"><h2><span class="n">02</span>操作步骤</h2></div>
+    <label class="lab" for="gq">搜索说明</label><input class="in" id="gq" placeholder="例如：密码、白名单、充值"><div class="pills" id="gNav" style="margin-top:12px"></div></section>
+  <div id="gList"></div>
+</div>
+<div id="p-agent-calc" class="calc" hidden>
+  <section class="card"><div class="ch"><h2><span class="n">01</span>代理工资</h2></div>
+    <p class="rule">上级工资 = 团队总投注额 × 级别比例 − 下级工资</p>
+    <p class="note">下级成员的有效投注，会向上计入每一层上级的团队总投注额。级别与比例依团队总投注额及有效会员数匹配。</p>
+    <div class="lv"><b>一级代理（最上级）</b><div class="two"><div><label class="lab" for="wA">团队总投注额</label><input class="in" id="wA" type="number" inputmode="decimal" min="0" step="any" value="21000"></div><div><label class="lab" for="wAr">级别比例 %</label><input class="in" id="wAr" type="number" inputmode="decimal" min="0" step="any" value="2"></div></div></div>
+    <div class="lv"><b>二级代理（下级）</b><div class="two"><div><label class="lab" for="wB">团队总投注额</label><input class="in" id="wB" type="number" inputmode="decimal" min="0" step="any" value="9000"></div><div><label class="lab" for="wBr">级别比例 %</label><input class="in" id="wBr" type="number" inputmode="decimal" min="0" step="any" value="1"></div></div></div>
+    <div class="out" id="wOut"></div><p class="msg" id="wMsg"></p></section>
+  <section class="card"><div class="ch"><h2><span class="n">02</span>两级抽佣</h2></div>
+    <p class="rule">抽佣 = 下级投注额 × 对应层级比例</p>
+    <p class="note">每位代理独立向下抽两层，第三层起不计。点选图中任一人作为投注者，查看谁能抽佣。</p>
+    <div class="three"><div><label class="lab" for="cAmt">投注额</label><input class="in" id="cAmt" type="number" inputmode="decimal" min="0" step="any" value="1000"></div><div><label class="lab" for="c1">一级比例 %</label><input class="in" id="c1" type="number" inputmode="decimal" min="0" step="any" value="0.8"></div><div><label class="lab" for="c2">二级比例 %</label><input class="in" id="c2" type="number" inputmode="decimal" min="0" step="any" value="0.5"></div></div>
+    <div id="cTree"></div><div class="out" id="cOut"></div><p class="msg" id="cMsg"></p></section>
+  <section class="card"><div class="ch"><h2><span class="n">03</span>上下级返点</h2></div>
+    <p class="rule">返点 = 注单金额 ×（上级返水比例 − 下级返水比例）</p>
+    <p class="note">上下级为平级时没有返点；结算后低于 0.01 的返点不会返给上级。</p>
+    <div class="three"><div><label class="lab" for="rM">下级注单金额</label><input class="in" id="rM" type="number" inputmode="decimal" min="0" step="any" value="100"></div><div><label class="lab" for="rA">上级比例 %</label><input class="in" id="rA" type="number" inputmode="decimal" min="0" step="any" value="13"></div><div><label class="lab" for="rB">下级比例 %</label><input class="in" id="rB" type="number" inputmode="decimal" min="0" step="any" value="12"></div></div>
+    <div class="out" id="rOut"></div><p class="msg" id="rMsg"></p></section>
+</div>
+<div id="p-agent-check" hidden>
+  <section class="card"><div class="ch"><h2><span class="n">01</span>选择问题</h2></div><div id="xCases"></div></section>
+  <section class="card" style="margin-top:20px"><div class="ch"><h2><span class="n">02</span><span id="xT"></span></h2><div class="end"><button type="button" class="btn s d" id="xReset">重新排查</button></div></div>
+    <ol class="flow" id="xFlow"></ol><div id="xRes" role="status"></div>
+    <div id="xLogBox"><ol id="xLog"></ol><button type="button" class="btn" id="xCopy">复制排查结果</button></div></section>
+</div>
+<dialog id="zoom"><img id="zImg" alt=""><p><span id="zCap"></span>，点一下关闭</p></dialog>
 </main>
 <script src="assets/opencc/t2cn.js"></script>
 <script src="assets/gj-match.js"></script>
@@ -477,5 +548,6 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else if(window.claude
 }
 </script>
 <script src="assets/tickets.js"></script>
+<script src="assets/agent.js"></script>
 </body>
 </html>

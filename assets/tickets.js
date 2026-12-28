@@ -167,10 +167,7 @@ $('kFin').onclick=()=>{const t=T();if(t.done){t.done='';draw();return}
   t.done=stamp();draw()};
 $('kClear').onclick=()=>edit(()=>{const t=T();t.chk={};t.pick={};t.done=''});
 
-/* ---------- 分页 ---------- */
-function view(){const k=location.hash==='#ticket';$('vN').hidden=k;$('vT').hidden=!k;
-  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',(a.hash==='#ticket')===k);
-  dispatchEvent(new Event('resize'))}
-addEventListener('hashchange',()=>{view();scrollTo(0,0)});
-draw();view();
+// 由「代理说明」的排查流程转来开单
+addEventListener('tk-new',e=>{const t=blank('bug');t.desc=e.detail;list.unshift(t);cur=t.id;draw()});
+draw();
 }
