@@ -3,139 +3,215 @@
 <head>
 <meta charset="utf-8">
 <title>维护公告生成器</title>
-<meta name="claude:search" content="维护公告模板工具：选平台、填游戏与时间，即时生成整体平台维护或单一游戏维护的文字公告，一键复制。左侧为选项，右侧红色告示墙上贴着白纸公告。可新增平台、手动改字、从最近复制的公告再次载入。">
+<meta name="claude:search" content="维护公告系统：选平台、输入或批量贴上游戏、设定 GMT+8 时间，自动判定例行或临时维护，即时生成整体平台维护或单一游戏维护公告并一键复制。奶白底、石墨黑、信号橙的运营控制台风格，附发送前检查与最近发送记录。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="assets/theme.css">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fff,#1b1112);--ink:light-dark(#241013,#f8eaea);--soft:light-dark(#7a5358,#c9a3a7);
---line:light-dark(#e6cfd1,#4b2e32);--tint:light-dark(#fbeceb,#2b1a1c);
---red:light-dark(#c4162a,#e2384b);--wall:light-dark(#c4162a,#6d101c);--wall2:light-dark(#a50f21,#560b15);
---paper:light-dark(#fff,#fbf3f1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+body{margin:0;font-size:14px;line-height:1.5;overflow-x:clip}
+h1,h2,p,ol,ul,fieldset{margin:0;padding:0;border:0}
+ol,ul{list-style:none}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;background:none;border:0;border-radius:4px}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-main{display:grid}
-form{padding:28px max(16px,4vw) 40px}
-h1{font-size:clamp(32px,4vw,44px);font-weight:900;line-height:1.05;margin:0 0 24px}
-fieldset{border:0;padding:0;margin:0 0 28px}
-legend,.lab{font-weight:700;padding:0;margin:0 0 10px;display:block}
-.modes{display:grid;grid-template-columns:1fr 1fr;border-bottom:3px solid var(--red);margin-bottom:28px}
-.modes button{font-weight:700;font-size:17px;border-radius:4px 4px 0 0;min-height:52px;color:var(--soft)}
-.modes [aria-pressed=true]{background:var(--red);color:#fff}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts button{border:1px solid var(--line);padding:6px 14px}
-.opts button:hover{border-color:var(--red)}
-.opts [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-.opts span{display:flex}.opts span button:first-child{border-radius:4px 0 0 4px}
-.opts span .x{border-left:0;border-radius:0 4px 4px 0;padding:6px 12px;min-width:44px}
-.row{display:flex;gap:8px;margin-top:10px}
-.row input{flex:1}
-input{min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
-.plain{border:1px solid var(--ink);padding:6px 16px;flex:none}
-.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
-#chosen:not(:empty){margin-bottom:10px}
-#chosen button{background:var(--tint);border-color:var(--tint);font-weight:500}
-.time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
-.time .opts{flex-wrap:nowrap}
-.times{display:grid;gap:18px}
-#wall{background:var(--wall);padding:28px max(16px,4vw) 32px;color:#fff}
-.sheet{position:relative;background:var(--paper);color:#241013;padding:44px clamp(16px,2.4vw,32px) 20px;box-shadow:10px 12px 0 var(--wall2)}
-.sheet::before,.sheet::after{content:"";position:absolute;top:14px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7b9bd,#a50f21 65%);box-shadow:2px 3px 0 #0002}
-.sheet::before{left:16px}.sheet::after{right:16px}
-textarea{display:block;width:100%;border:0;resize:none;overflow:hidden;background:none;padding:0;font-size:16px;line-height:1.75;color:#241013}
-#wall :focus-visible{outline-color:#fff}.sheet textarea:focus-visible{outline:2px dashed #c4162a!important;outline-offset:6px}
-.act{display:grid;gap:8px;margin-top:28px}
-#msg{margin:0;min-height:1.55em;font-size:15px}
-#copy{background:#fff;color:#a50f21;font-weight:900;font-size:19px;min-height:58px}
-#copy[aria-disabled=true]{background:#ffffff2e;color:#fff;cursor:not-allowed}
-#undo{color:#fff;border:1px solid #ffffff90}
-#hist{margin-top:26px}
-#hist h2{font-size:18px;margin:0 0 6px}
-#hist ol{list-style:none;margin:0;padding:0}
-#hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid #ffffff55}
-#hist li button{text-align:left;color:#fff;padding:9px 0;font-size:15px}
-#hist li button+button{padding:9px 4px 9px 14px}
-#hist small{display:block;font-size:13px;color:#ffe1e1}
-#hist button:hover b{text-decoration:underline}
-@media(min-width:700px){
-main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}
-form,#wall{padding-left:clamp(20px,3vw,56px);padding-right:clamp(20px,3vw,56px)}
-.pin{position:sticky;top:28px}}
-@media(min-width:1700px){form{padding-left:calc(50vw - 830px)}}
+button{cursor:pointer}
+.mono,.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.bar{background:#111;border-bottom:3px solid var(--c-accent);color:#f9f8f4;display:flex;align-items:center;gap:12px;height:56px;padding:0 max(24px,calc(50vw - 730px))}
+.mark{width:28px;height:28px;background:var(--c-accent);color:#111;display:grid;place-items:center;font:700 11px var(--f-mono)}
+.bar b{font-size:15px;font-weight:800;line-height:1.2}
+.bar small{display:block;font:400 10px var(--f-mono);letter-spacing:.1em;color:#a3a097}
+#clock{margin-left:auto;font-size:12px;white-space:nowrap}
+#clock::before{content:"";display:inline-block;width:6px;height:6px;background:#4caf50;margin-right:8px;vertical-align:1px}
+main{max-width:1508px;margin:auto;padding:24px 24px 48px}
+.seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--c-line-2);background:var(--c-surface-2);border-radius:2px}
+.seg button{border:0;background:none;padding:9px 16px;font-weight:600;color:var(--c-muted);flex:1;white-space:nowrap}
+.seg button:hover{color:var(--c-ink)}
+.seg [aria-pressed=true]{background:var(--c-ink);color:var(--c-surface)}
+.seg i{font:400 10px var(--f-mono);margin-right:8px;opacity:.7}
+/* 状态读数 */
+.read{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;background:var(--c-surface);border:1px solid var(--c-line);border-radius:2px;margin-bottom:18px}
+.read div{padding:14px 20px;border-left:1px solid var(--c-line)}
+.read div:first-child{border-left:0}
+.read span{font-size:12px;color:var(--c-muted)}
+.read strong{display:block;font-size:19px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.read .hot{color:var(--c-accent-2)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.col{display:grid;gap:20px}
+.card{background:var(--c-surface);border:1px solid var(--c-line-2);border-radius:2px;padding:20px}
+.ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--c-ink);padding-bottom:12px;margin-bottom:18px}
+.ch h2{font-size:16px;font-weight:800}
+.ch h2 .n{font-size:11px;color:var(--c-accent-2);margin-right:8px}
+.ch .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;background:var(--c-surface-2);color:var(--c-accent-2)}
+.badge.ok{background:var(--c-ok-bg);color:var(--c-ok)}
+.f{margin-top:20px}
+.lab{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.lab small{font-weight:400;font-size:12px;color:var(--c-muted);margin-left:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--c-line);background:var(--c-surface-2);border-radius:2px;padding:6px 11px;font-size:13px;min-height:34px;color:var(--c-ink-2)}
+.pill .n{font-size:11px;color:var(--c-muted);margin-left:7px}
+.pill:hover{border-color:var(--c-ink)}
+.pill[aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface);font-weight:600}
+.pill[aria-pressed=true] .n{color:#c9c6bc}
+.pair{display:inline-flex}.pair .x{border-left:0;color:var(--c-danger)}
+.pg{display:grid;grid-template-columns:52px minmax(0,1fr);border-top:1px solid var(--c-line);padding:10px 0}
+.pg:first-child{border-top:0;padding-top:0}
+.pg>span{font-size:12px;color:var(--c-muted);padding-top:8px}
+.in{width:100%;border:1px solid var(--c-line-2);border-radius:2px;background:#fff;padding:8px 12px;min-height:40px;font-size:14px;outline-offset:0}
+textarea.in{display:block;resize:vertical;line-height:1.6}
+.row{display:flex;gap:8px}.row .btn{flex:none}
+.btn{border:1px solid var(--c-line-2);background:var(--c-surface);border-radius:2px;padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;min-height:36px}
+.btn:hover{border-color:var(--c-ink);background:var(--c-surface-2)}
+.btn.k{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}
+.btn.k:hover{background:var(--c-ink-2)}
+.btn.s{padding:3px 9px;font-size:12px;min-height:28px}
+.btn.d{color:var(--c-danger)}
+.btn[aria-disabled=true]{background:var(--c-bg-deep);border-color:var(--c-line);color:var(--c-muted);cursor:not-allowed}
+.tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c-surface-2);border:1px solid var(--c-line);border-bottom:0;padding:8px 12px;font-size:13px;color:var(--c-muted)}
+.tb b{color:var(--c-ink)}.tb .btn:first-of-type{margin-left:auto}
+#lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));align-content:start;max-height:330px;overflow-y:auto;border:1px solid var(--c-line);background:#fff}
+#lib label{display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid var(--c-surface-2);border-right:1px solid var(--c-surface-2);cursor:pointer}
+#lib label:hover{background:var(--c-surface-2)}
+#lib label:has(:checked){background:var(--c-ink);color:var(--c-surface)}
+#lib input{flex:none;margin:0;width:15px;height:15px}
+#lib label:has(:checked) input{accent-color:var(--c-accent)}
+#lib span{overflow-wrap:anywhere}
+#lib .x{margin-left:auto;border:0;background:none;padding:0 6px;color:inherit;min-height:24px}
+#lib p{grid-column:1/-1;padding:28px 16px;text-align:center;color:var(--c-muted);background:var(--c-surface)}
+#res li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--c-line);padding:7px 0;font-size:13px}
+#res li>span:first-child{flex:1 1 150px}
+.good{color:var(--c-ok);font-weight:600}.bad{color:var(--c-danger);font-weight:600}
+#sel{border:1px solid var(--c-line);background:var(--c-surface-2);padding:10px;min-height:54px;max-height:170px;overflow-y:auto}
+#sel p{color:var(--c-muted);padding:5px 4px;font-size:13px}
+#sel .pill{background:#fff;border-color:var(--c-line-2);padding:3px 9px;min-height:28px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two .lab{display:flex;justify-content:space-between;align-items:center;min-height:28px}
+.two [aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:var(--c-surface)}
+#why{border-top:1px dashed var(--c-line-2);margin-top:16px;padding-top:12px;font-size:13px;color:var(--c-ink-2)}
+.seg.w{display:flex}
+.term{background:var(--c-term);color:var(--c-term-fg);border-radius:2px}
+.term header{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #333;padding:9px 16px;font-size:12px;color:#a3a097}
+#out{display:block;width:100%;border:0!important;box-shadow:none!important;background:none;color:inherit;resize:none;overflow:hidden;padding:16px;font:14px/1.8 var(--f-sans)}
+#checks{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-bottom:16px}
+#checks li{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid var(--c-line)}
+#checks li::before{content:"✓";font:700 11px/16px var(--f-mono);width:16px;height:16px;text-align:center;background:var(--c-ok);color:#fff;flex:none}
+#checks .no{color:var(--c-danger);font-weight:600}#checks .no::before{content:"!";background:var(--c-danger)}
+#checks .warn{color:var(--c-warn);font-weight:600}#checks .warn::before{content:"!";background:var(--c-warn)}
+#msg{font-size:13px;color:var(--c-accent-2);margin-top:10px;min-height:20px}
+.send{display:flex;gap:8px;margin-top:12px}#copy{flex:1}
+#copy{min-height:48px;font-size:15px;font-weight:700}
+.hist li{display:grid;grid-template-columns:92px 44px minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--c-line);padding:8px 0;font-size:13px}
+.hist li:last-child{border-bottom:0;padding-bottom:0}
+.hist .n{font-size:12px;color:var(--c-muted)}
+.hist b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--c-muted);font-size:13px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.col{display:contents}.hist{order:1}}
+@media(max-width:640px){
+.bar{padding:0 16px}#clock span{display:none}main{padding:18px 16px 40px}
+.card{padding:16px}.read{grid-template-columns:1fr 1fr}.read div{padding:10px 14px}.read div:nth-child(3){border-left:0}.read div:nth-child(n+3){border-top:1px solid var(--c-line)}.read strong{font-size:16px}
+.tool-head .seg{width:100%}.seg button{padding:10px 6px}
+.two{grid-template-columns:minmax(0,1fr)}#checks{grid-template-columns:minmax(0,1fr)}
+.pg{grid-template-columns:40px minmax(0,1fr)}
+.pill,.btn,.btn.s{min-height:40px}.in,#out{font-size:16px}
+#lib{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+.hist li{grid-template-columns:minmax(0,1fr) auto auto}.hist b{grid-column:1/-1;grid-row:1;white-space:normal}.hist li .badge{display:none}}
 </style>
 </head>
 <body>
+<div class="bar"><span class="mark">GJ</span><b>Fusion 公告<small>NOTICE CONSOLE</small></b><div id="clock" class="mono"></div></div>
 <main>
-<form id="form" autocomplete="off">
-  <h1>维护公告</h1>
-  <div class="modes" id="modes">
-    <button type="button" data-v="p">整体平台维护</button><button type="button" data-v="g">单一游戏维护</button>
-  </div>
-  <fieldset>
-    <legend>平台名称</legend>
-    <div class="opts" id="plats"></div>
-    <div class="row"><input id="newPlat" aria-label="新增平台名称" placeholder="清单没有的平台，在此新增"><button type="button" class="plain" id="addPlat">新增</button></div>
-  </fieldset>
-  <fieldset id="gameBox">
-    <legend>游戏名称</legend>
-    <div class="opts" id="chosen"></div>
-    <div class="row" style="margin-top:0"><input id="game" aria-label="游戏名称" placeholder="例如：捕鱼大师、西游捕鱼"><button type="button" class="plain" id="addGame">加入</button></div>
-    <p class="hint">可一次贴上多款，用顿号、逗号或换行分隔。点已加入的游戏即可移除。</p>
-    <div id="recentBox"><p class="hint" style="margin-bottom:6px">此平台用过的游戏</p><div class="opts" id="recent"></div></div>
-  </fieldset>
-  <fieldset>
-    <legend>通知类型</legend>
-    <div class="opts" id="types"><button type="button" data-v="例行">例行维护通知</button><button type="button" data-v="临时">临时维护通知</button></div>
-  </fieldset>
-  <fieldset class="times">
-    <legend>维护时间（GMT+8）</legend>
-    <div><label class="lab" for="start">开始时间</label>
-      <div class="time"><div class="opts"><button type="button" id="now">即刻</button></div><input type="datetime-local" id="start"></div></div>
-    <div><label class="lab" for="end" id="endLab">结束时间</label>
-      <div class="time"><div class="opts"><button type="button" id="tbd">待定</button></div><input type="datetime-local" id="end"></div>
-      <div class="opts" id="durs" style="margin-top:10px"></div></div>
-  </fieldset>
-</form>
-<section id="wall" aria-label="公告预览"><div class="pin">
-  <div class="sheet"><textarea id="out" aria-label="公告内容，可直接修改" spellcheck="false" rows="14"></textarea></div>
-  <div class="act">
+<div class="tool-head">
+  <div><span class="tool-code">Fusion notice</span><h1>Fusion 公告系统</h1><p id="sub"></p></div>
+  <div class="seg" id="modes"><button type="button" data-v="p"><i>A</i>整体平台维护</button><button type="button" data-v="g"><i>B</i>单一游戏维护</button></div>
+</div>
+<section class="read" aria-label="公告摘要">
+  <div><span>维护平台</span><strong id="r1"></strong></div>
+  <div><span>维护范围</span><strong id="r2"></strong></div>
+  <div><span>距离开始</span><strong id="r3" class="n"></strong></div>
+  <div><span>维护时长</span><strong id="r4" class="n"></strong></div>
+</section>
+<div class="grid">
+<div class="col">
+  <section class="card">
+    <div class="ch"><h2><span class="n">01</span><span id="t1"></span></h2><span class="badge mono" id="total"></span>
+      <div class="end"><button type="button" class="btn s d" id="reset">重置</button></div></div>
+    <div id="plats"></div>
+    <div class="row" style="margin-top:6px"><input class="in" id="newPlat" aria-label="新增平台名称" placeholder="新增清单以外的平台名称"><button type="button" class="btn" id="addPlat">新增平台</button></div>
+    <div id="gameBox">
+      <div class="f" id="catBox"><span class="lab">游戏类型</span><div class="pills" id="cats"></div></div>
+      <div class="f"><label class="lab" for="q"><span id="qLab"></span><small id="qTip"></small></label>
+        <div class="row"><input class="in" id="q" placeholder="例如：捕鱼大师、西游捕鱼"><button type="button" class="btn" id="addGame">加入</button></div></div>
+      <div class="f"><div class="tb"><span id="cnt"></span><button type="button" class="btn s" id="all">全选目前列表</button><button type="button" class="btn s" id="none">清空已选</button></div><div id="lib"></div></div>
+      <div class="f"><label class="lab" for="bulk"><span id="bLab"></span><small>一行一个，可贴繁体、可带游戏代码</small></label>
+        <textarea class="in" id="bulk" rows="3" placeholder="WH40 捕魚大師&#10;西遊捕魚"></textarea>
+        <button type="button" class="btn" id="match" style="margin-top:8px"></button><ul id="res"></ul></div>
+    </div>
+  </section>
+  <section class="card hist"><div class="ch"><h2><span class="n">04</span>最近复制</h2><span class="badge">只存在此浏览器</span></div><ol id="list"></ol></section>
+</div>
+<div class="col">
+  <section class="card">
+    <div class="ch"><h2><span class="n">02</span>维护时间与性质</h2><span class="badge" id="tag"></span><div class="end mono" style="font-size:12px;color:var(--c-muted)">GMT+8</div></div>
+    <div id="selBox" style="margin-bottom:18px"><span class="lab">已选维护游戏<small id="selN"></small></span><div class="pills" id="sel"></div></div>
+    <div class="two">
+      <div><div class="lab"><label for="start">开始时间</label><button type="button" class="btn s" id="now">即刻</button></div><input class="in" type="datetime-local" id="start"></div>
+      <div><div class="lab"><label for="end" id="endLab"></label><button type="button" class="btn s" id="tbd">待定</button></div><input class="in" type="datetime-local" id="end"></div>
+    </div>
+    <div class="f" id="durBox"><span class="lab">快速时长</span><div class="pills" id="durs"></div></div>
+    <div class="f"><span class="lab">维护性质</span><div class="seg w" id="types"><button type="button" data-v="自动">自动判定</button><button type="button" data-v="例行">例行维护</button><button type="button" data-v="临时">临时维护</button></div></div>
+    <p id="why"></p>
+  </section>
+  <section class="card">
+    <div class="ch"><h2><span class="n">03</span>公告预览与发送</h2></div>
+    <ul id="checks"></ul>
+    <div class="term"><header><span>公告内容，可直接修改</span><span class="mono" id="len"></span></header><textarea id="out" aria-label="公告内容，可直接修改" spellcheck="false" rows="1"></textarea></div>
+    <div class="send"><button type="button" class="btn k" id="copy">一键复制公告</button><button type="button" class="btn" id="undo" hidden>还原修改</button><button type="button" class="btn" id="txt">导出 TXT</button></div>
     <p id="msg" role="status"></p>
-    <button type="button" id="copy">复制公告</button>
-    <button type="button" id="undo" hidden>还原手动修改</button>
-  </div>
-  <div id="hist" hidden><h2>最近复制</h2><ol id="list"></ol></div>
-</div></section>
+  </section>
+</div>
+</div>
 </main>
+<script src="assets/opencc/t2cn.js"></script>
+<script src="assets/gj-match.js"></script>
+<script src="assets/games.js"></script>
 <script>
 {
-// 新增固定平台：直接加在这里
-const PLATFORMS=['FG电子','开元棋牌','BG游戏','BG游戏 - 捕鱼','BG游戏 - 真人','Choice游戏','MG+','盛世棋牌','盛世电子','电子 - 皇冠体育','SABA体育','1Bet电子','LIVE体育','KY体育','熊猫体育'];
-const DURS=[[10,'10 分钟'],[30,'30 分钟'],[60,'1 小时'],[120,'2 小时'],[240,'4 小时']];
+const GROUPS=window.PLATFORM_GROUPS,LIB=window.GAME_LIB,M=window.GJ_MATCH,PLATFORMS=GROUPS.flatMap(g=>g[1]);
+const DURS=[[10,'10 分钟'],[30,'30 分钟'],[60,'1 小时'],[120,'2 小时'],[240,'4 小时'],[480,'8 小时']],OWN='自行加入';
 const $=i=>document.getElementById(i);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('mn_'+k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem('mn_'+k,JSON.stringify(v))}catch{}};
 // 时间一律当作 GMT+8 的字面值处理，不受电脑时区影响
 const ms=v=>Date.parse(v+':00Z'),val=t=>new Date(t).toISOString().slice(0,16);
 const nowMs=()=>Date.now()+288e5;
-const soon=()=>val(Math.ceil((nowMs()+72e5)/6e5)*6e5);
+const soon=()=>val(Math.ceil((nowMs()+9e6)/6e5)*6e5);
 const plus=(v,m)=>val(ms(v)+m*6e4);
 const fmt=v=>{const [,M,D,t]=/^\d+-(\d+)-(\d+)T(\d+:\d+)/.exec(v);return `${M}月${D}日 ${t} (GMT+8)`};
+const span=m=>{m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),n=m%60;return [d&&d+' 天',h&&h+' 小时',(n||!d&&!h)&&n+' 分'].filter(Boolean).join(' ')};
 
-const first=soon();
-let s={mode:'p',plat:'',games:[],
-  p:{type:'例行',now:false,start:first,tbd:false,end:plus(first,10)},
-  g:{type:'临时',now:true,start:first,tbd:true,end:plus(first,60)}};
-let edited=null,custom=load('plats',[]),used=load('games',{}),hist=load('hist',[]),timer;
+const fresh=()=>{const f=soon();return {mode:'p',plat:'',games:[],
+  p:{type:'自动',now:false,start:f,tbd:false,end:plus(f,10)},
+  g:{type:'自动',now:true,start:f,tbd:true,end:plus(f,60)}}};
+let s=fresh(),edited=null,custom=load('plats',[]),used=load('games',{}),hist=load('hist',[]),cat='',libKey='',results=[],timer;
 
+const mine=()=>Object.hasOwn(used,s.plat)?used[s.plat]:[];
+const hasLib=()=>Object.hasOwn(LIB,s.plat);
+function library(p=s.plat){
+  const l=Object.entries(LIB[p]||{}).flatMap(([c,a])=>a.map(n=>({n,c}))),have=new Set(l.map(g=>g.n));
+  return [...(Object.hasOwn(used,p)?used[p]:[]).filter(n=>!have.has(n)).map(n=>({n,c:OWN})),...l];
+}
+// 开始时间距现在 2 小时以上为例行，不足 2 小时或即刻为临时（与 DSG 公告规则一致）
+function kind(){
+  const t=s[s.mode];if(t.type!=='自动')return [t.type,`已手动指定为${t.type}维护`];
+  if(t.now||!t.start)return ['临时','开始时间为即刻，判定为临时维护'];
+  const m=(ms(t.start)-nowMs())/6e4;
+  return m>=120?['例行',`距开始 ${span(m)}，满 2 小时，判定为例行维护`]:['临时',m<0?'开始时间已过，判定为临时维护':`距开始 ${span(m)}，不足 2 小时，判定为临时维护`];
+}
 function build(){
-  const t=s[s.mode],P=`【${s.plat||'请选择平台'}】`;
+  const t=s[s.mode],P=`【${s.plat||'请选择平台'}】`,K=kind()[0];
   const a=t.now?'即刻':t.start?fmt(t.start):'请填写',b=t.tbd?'待定':t.end?fmt(t.end):'请填写';
-  if(s.mode==='p')return `尊敬的客户您好，兹通知您 ${P}${t.type}维护通知
+  if(s.mode==='p')return `尊敬的客户您好，兹通知您 ${P}${K}维护通知
 
 维护平台：${P}
 开始时间：${a}
@@ -146,9 +222,9 @@ function build(){
 ◎维护时间有任何异动，将会另行通知。
 
 若有任何问题欢迎随时与我们联系，谢谢您！`;
-  return `尊敬的客户您好，兹通知您 ${P} 部份游戏 ${t.type}维护通知
+  return `尊敬的客户您好，兹通知您 ${P} 部份游戏 ${K}维护通知
 
-维护游戏：${(s.games.length?s.games:['请填写游戏']).map(g=>`【${g}】`).join('、')}
+维护游戏：${(s.games.length?s.games:['请选择游戏']).map(g=>`【${g}】`).join('、')}
 
 开始时间：${a}
 完成时间：${b}
@@ -159,90 +235,142 @@ function build(){
 
 若有任何问题欢迎随时与我们联系，谢谢您！`;
 }
-function problem(){
-  const t=s[s.mode];
-  if(!s.plat)return '请先选择平台';
-  if(s.mode==='g'&&!s.games.length)return '请先加入维护游戏';
-  if(!t.now&&!t.start)return '请填写开始时间';
-  if(!t.tbd&&!t.end)return `请填写${s.mode==='p'?'结束':'完成'}时间`;
-  if(!t.tbd&&ms(t.end)<=(t.now?nowMs():ms(t.start)))return `${s.mode==='p'?'结束':'完成'}时间必须晚于开始时间`;
-  return '';
+const endName=()=>s.mode==='p'?'结束时间':'完成时间';
+// 每项：[状态, 文字]，no 会挡住复制，warn 只提醒
+function checks(){
+  const t=s[s.mode],c=[];
+  c.push(s.plat?['',`平台：${s.plat}`]:['no','请先选择平台']);
+  if(s.mode==='g')c.push(s.games.length?['',`游戏：${s.games.length} 款`]:['no','请选择维护游戏']);
+  c.push(!t.now&&!t.start?['no','请填写开始时间']:!t.now&&ms(t.start)<nowMs()?['warn','开始时间已经过了']:['','开始时间正常']);
+  c.push(t.tbd?['',endName()+'待定']:!t.end?['no','请填写'+endName()]:(t.now||t.start)&&ms(t.end)<=(t.now?nowMs():ms(t.start))?['no',endName()+'必须晚于开始时间']:['',endName()+'正常']);
+  if(s.mode==='p')c.push(['',`性质：${kind()[0]}维护`]);
+  return c;
 }
-function status(){
-  const bad=problem(),t=s[s.mode];
-  $('copy').setAttribute('aria-disabled',!!bad);
-  $('undo').hidden=edited===null;
-  $('msg').textContent=bad||(edited!==null?'已手动修改；再变更选项会重新生成。':!t.now&&ms(t.start)<nowMs()?'注意：开始时间已经过了。':'');
-}
+const blocked=()=>checks().find(c=>c[0]==='no')?.[1];
 function fit(){const o=$('out');o.style.height='auto';o.style.height=o.scrollHeight+'px'}
-function btn(text,on,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;if(on!==null)b.setAttribute('aria-pressed',on);if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(cls,text,fn,on,label){const b=el('button',cls,text);b.type='button';b.onclick=fn;if(on!=null)b.setAttribute('aria-pressed',on);if(label)b.setAttribute('aria-label',label);return b}
 function press(box,v){for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.v===v)}
+
+// 会随时间变动的部分
+function live(){
+  const t=s[s.mode],[k,why]=kind();
+  $('tag').textContent=k+'维护通知';$('tag').className='badge'+(k==='例行'?' ok':'');$('why').textContent=why;
+  $('r1').textContent=s.plat||'未选择';$('r2').textContent=s.mode==='p'?'整体平台':`${s.games.length} 款游戏`;
+  const m=t.start?(ms(t.start)-nowMs())/6e4:NaN;
+  $('r3').textContent=t.now?'即刻':isNaN(m)?'未填写':m<0?'已开始':span(m);$('r3').classList.toggle('hot',t.now||m<120);
+  const d=t.end&&(t.now||t.start)?(ms(t.end)-(t.now?nowMs():ms(t.start)))/6e4:NaN;
+  $('r4').textContent=t.tbd?'待定':isNaN(d)?'未填写':d<=0?'时间有误':span(d);$('r4').classList.toggle('hot',!t.tbd&&d<=0);
+  $('checks').replaceChildren(...checks().map(([c,x])=>el('li',c,x)));
+  const text=edited??build();if($('out').value!==text){$('out').value=text;fit()}
+  $('len').textContent=text.length+' 字';
+  $('copy').setAttribute('aria-disabled',!!blocked());$('undo').hidden=edited===null;
+}
+function drawLib(){
+  const all=library(),term=M.norm($('q').value);
+  const cs=[...new Set(all.map(g=>g.c))];if(!cs.includes(cat))cat='';
+  $('catBox').hidden=cs.length<2;
+  $('cats').replaceChildren(...['',...cs].map(c=>{const b=btn('pill',c||'全部类型',()=>set(()=>cat=c,true),c===cat);b.append(el('span','n',c?all.filter(g=>g.c===c).length:all.length));return b}));
+  const show=all.filter(g=>(!cat||g.c===cat)&&(!term||M.norm(g.n).includes(term)));
+  const key=JSON.stringify([s.plat,show.map(g=>g.n+g.c)]);
+  if(key!==libKey){libKey=key;$('lib').scrollTop=0;
+    $('lib').replaceChildren(...show.map(g=>{const l=el('label'),i=el('input');i.type='checkbox';i.value=g.n;
+      i.onchange=()=>set(()=>toggle(g.n,i.checked));l.append(i,el('span','',g.n));
+      if(g.c===OWN)l.append(btn('x','×',e=>{e.preventDefault();set(()=>{used[s.plat]=mine().filter(n=>n!==g.n);save('games',used);toggle(g.n,false)})},null,'从清单删除 '+g.n));return l}));
+    if(!show.length)$('lib').append(el('p','',!s.plat?'请先选择平台':all.length?'找不到符合的游戏，可按「加入」':'在上方输入或在下方批量贴上游戏名称，加入后会记住，下次直接勾选'))}
+  for(const i of $('lib').querySelectorAll('input'))i.checked=s.games.includes(i.value);
+  $('cnt').replaceChildren('列表 ',el('b','n',show.length),' 款，已选 ',el('b','n',s.games.length),' 款');
+  $('all').onclick=()=>set(()=>show.forEach(g=>toggle(g.n,true)));
+}
+function drawResults(){
+  $('res').replaceChildren(...results.map(r=>{const li=el('li');li.append(el('span','',r.line));
+    if(r.exact.length)li.append(el('span','good','已勾选 '+r.exact[0].n));
+    else{const add=(n,own)=>set(()=>{if(own)keep(n);toggle(n,true);r.exact=[{n}]});
+      li.append(el('span','bad',r.near.length?'请确认':'库里没有'),...r.near.map(g=>btn('btn s',g.n,()=>add(g.n))),btn('btn s','加入「'+r.simp+'」',()=>add(r.simp,true)))}
+    return li}));
+}
 function draw(){
-  const t=s[s.mode];
+  const t=s[s.mode],game=s.mode==='g';
   press('modes',s.mode);press('types',t.type);
-  $('plats').replaceChildren(...[...PLATFORMS,...custom].map(p=>{
-    const b=btn(p,p===s.plat,()=>set(()=>s.plat=p));
-    if(PLATFORMS.includes(p))return b;
-    const w=document.createElement('span'),x=btn('×',null,()=>{custom=custom.filter(c=>c!==p);save('plats',custom);set(()=>{if(s.plat===p)s.plat=''})},'删除平台 '+p);
-    x.className='x';w.append(b,x);return w}));
-  $('gameBox').hidden=s.mode==='p';
-  $('chosen').replaceChildren(...s.games.map(g=>btn(g+'  ×',null,()=>set(()=>s.games=s.games.filter(x=>x!==g)),'移除 '+g)));
-  const r=(Object.hasOwn(used,s.plat)?used[s.plat]:[]).filter(g=>!s.games.includes(g));
-  $('recentBox').hidden=!r.length;
-  $('recent').replaceChildren(...r.map(g=>btn(g,null,()=>set(()=>s.games.push(g)))));
+  $('sub').textContent=game?'标题带入平台名称，内文带入游戏名称。':'标题与内文皆带入平台名称。';
+  $('t1').textContent=game?'平台与游戏':'选择平台';$('total').textContent=PLATFORMS.length+custom.length+' 个平台';
+  $('plats').replaceChildren(...[...GROUPS,...(custom.length?[['自订',custom]]:[])].map(([g,ps])=>{
+    const row=el('div','pg'),box=el('div','pills');
+    box.append(...ps.map(p=>{const b=btn('pill',p,()=>set(()=>pick(p)),p===s.plat),n=library(p).length;if(game&&n)b.append(el('span','n',n));
+      if(!custom.includes(p))return b;
+      const w=el('span','pair');w.append(b,btn('pill x','×',()=>{custom=custom.filter(c=>c!==p);save('plats',custom);set(()=>{if(s.plat===p)pick('')})},null,'删除平台 '+p));return w}));
+    row.append(el('span','',g),box);return row}));
+  $('gameBox').hidden=$('selBox').hidden=!game;
+  const lib=hasLib();$('qLab').textContent=lib?'搜索游戏名称':'游戏名称';$('qTip').textContent=lib?'支持繁体；库里没有的可直接加入':'可一次输入多款，用顿号或逗号分隔';
+  $('bLab').textContent=lib?'批量比对':'批量贴上';$('match').textContent=lib?'比对并勾选':'全部加入';
+  if(game){drawLib();drawResults();
+    $('selN').textContent=s.games.length?s.games.length+' 款，点一下可移除':'';
+    $('sel').replaceChildren(...s.games.map(g=>btn('pill',g+' ×',()=>set(()=>toggle(g,false)),null,'移除 '+g)));
+    if(!s.games.length)$('sel').append(el('p','','尚未选择游戏'))}
   $('now').setAttribute('aria-pressed',t.now);$('tbd').setAttribute('aria-pressed',t.tbd);
   const a=t.now?'':t.start,b=t.tbd?'':t.end;
-  if($('start').value!==a)$('start').value=a;
-  if($('end').value!==b)$('end').value=b;
-  $('endLab').textContent=s.mode==='p'?'结束时间':'完成时间';
-  $('durs').hidden=t.now;
-  $('durs').replaceChildren(...DURS.map(([m,l])=>btn(l,!t.now&&!t.tbd&&!!t.start&&t.end===plus(t.start,m),()=>set(()=>{if(!t.start)t.start=soon();t.end=plus(t.start,m);t.tbd=false}))));
-  $('list').replaceChildren(...hist.map((h,i)=>{
-    const li=document.createElement('li'),b=btn('',null,()=>{s=structuredClone(h.s);edited=h.text===build()?null:h.text;draw()}),n=document.createElement('b'),k=document.createElement('small');
-    n.textContent=h.s.plat+(h.s.mode==='g'?'：'+h.s.games.join('、'):'');k.textContent=`${h.s[h.s.mode].type}维护，${h.at} 复制`;b.append(n,k);
-    li.append(b,btn('删除',null,()=>{hist.splice(i,1);save('hist',hist);draw()},'删除记录 '+n.textContent));return li}));
-  $('hist').hidden=!hist.length;
-  $('out').value=edited??build();fit();status();snap();
+  if($('start').value!==a)$('start').value=a;if($('end').value!==b)$('end').value=b;
+  $('endLab').textContent=endName();$('durBox').hidden=t.now;
+  $('durs').replaceChildren(...DURS.map(([m,l])=>btn('pill',l,()=>set(()=>{if(!t.start)t.start=soon();t.end=plus(t.start,m);t.tbd=false}),!t.now&&!t.tbd&&!!t.start&&t.end===plus(t.start,m))));
+  $('list').replaceChildren(...hist.map((h,i)=>{const li=el('li'),g=h.s.mode==='g',name=h.s.plat+(g?'：'+h.s.games.join('、'):'');
+    const k=/(例行|临时)维护通知/.exec(h.text)?.[1]||'';
+    li.append(el('span','n',h.at.replace('月','/').replace('日','')),el('span','badge'+(k==='例行'?' ok':''),k),el('b','',name),
+      btn('btn s','载入',()=>{s=structuredClone(h.s);results=[];edited=h.text===build()?null:h.text;draw();$('msg').textContent='已载入记录，发送前请确认时间';$('out').scrollIntoView({block:'center'})},null,'载入 '+name),
+      btn('btn s d','删除',()=>{hist.splice(i,1);save('hist',hist);draw()},null,'删除记录 '+name));li.children[2].title=name;return li}));
+  if(!hist.length)$('list').append(el('li','empty','复制过的公告会出现在这里，可再次载入修改。'));$('list').firstChild.style.display=hist.length?'':'block';
+  live();fit();snap();
 }
-function set(fn){const el=document.activeElement,box=el?.closest?.('.opts'),i=box?[...box.querySelectorAll('button')].indexOf(el):-1;
-  fn();edited=null;draw();
-  if(i>=0&&!el.isConnected){const l=box.querySelectorAll('button');l[Math.min(i,l.length-1)]?.focus({preventScroll:true})}}
+// 换平台时清掉原平台的游戏，避免发错
+function pick(p){if(s.plat&&s.plat!==p){s.games=[];results=[]}s.plat=p;cat='';$('q').value=''}
+function toggle(n,on){s.games=on?[...new Set([...s.games,n])]:s.games.filter(x=>x!==n)}
+function keep(n){if(!library().some(g=>g.n===n)){used[s.plat]=[...mine(),n];save('games',used)}}
+function set(fn,view){const f=document.activeElement,box=f?.closest?.('.pills,#plats,#res'),i=box?[...box.querySelectorAll('button')].indexOf(f):-1;
+  fn();if(!view){edited=null;$('msg').textContent=''}draw();
+  if(i>=0&&!f.isConnected){const l=box.querySelectorAll('button');l[Math.min(i,l.length-1)]?.focus({preventScroll:true})}}
 const snap=()=>window.claude?.hot?.snapshot(()=>({s,edited}));
 const clean=v=>v.replace(/[【】]/g,' ').replace(/\s+/g,' ').trim();
+const say=x=>{$('msg').textContent=x};
 
-$('modes').onclick=e=>{const v=e.target.dataset.v;if(v)set(()=>s.mode=v)};
+$('modes').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)set(()=>s.mode=v)};
 $('types').onclick=e=>{const v=e.target.dataset.v;if(v)set(()=>s[s.mode].type=v)};
-$('now').onclick=()=>set(()=>{const t=s[s.mode];t.now=!t.now;
-  if(t.now)t.type='临时';else{t.start=soon();if(!t.tbd)t.end=plus(t.start,60)}});
+$('now').onclick=()=>set(()=>{const t=s[s.mode];t.now=!t.now;if(!t.now){t.start=soon();if(!t.tbd)t.end=plus(t.start,60)}});
 $('tbd').onclick=()=>set(()=>{const t=s[s.mode];t.tbd=!t.tbd;if(!t.tbd)t.end=plus(t.now||!t.start?val(nowMs()):t.start,60)});
 $('start').oninput=e=>{const v=e.target.value;set(()=>{const t=s[s.mode];
   // 改开始时间时，保留原本的维护时长
   if(v&&t.start&&t.end&&!t.now&&!t.tbd&&ms(t.end)>ms(t.start))t.end=val(ms(v)+ms(t.end)-ms(t.start));
   if(v||!t.now){t.start=v;t.now=false}})};
 $('end').oninput=e=>{const v=e.target.value;set(()=>{const t=s[s.mode];if(v||!t.tbd){t.end=v;t.tbd=false}})};
-function addPlat(){const v=clean($('newPlat').value);if(!v)return;
-  if(!PLATFORMS.includes(v)&&!custom.includes(v)){custom.push(v);save('plats',custom)}
-  $('newPlat').value='';set(()=>s.plat=v)}
-function addGame(){const l=$('game').value.replace(/】\s*【/g,'、').split(/[、，,;；\n\t]+/).map(clean).filter(Boolean);if(!l.length)return;
-  $('game').value='';set(()=>s.games=[...new Set([...s.games,...l])]);$('game').focus()}
+const addPlat=()=>{const v=clean($('newPlat').value);if(!v)return;
+  if(!PLATFORMS.includes(v)&&!custom.includes(v)){custom.push(v);save('plats',custom)}$('newPlat').value='';set(()=>pick(v))};
+const addGame=()=>{const l=$('q').value.replace(/】\s*【/g,'、').split(/[、，,;；]+/).map(clean).filter(Boolean);if(!l.length)return;
+  if(!s.plat){$('cnt').textContent='请先选择平台';return}
+  $('q').value='';set(()=>l.forEach(x=>{const hit=M.find(x,library(),g=>g.n).exact[0];const n=hit?hit.n:M.t2s(x);keep(n);toggle(n,true)}));$('q').focus()};
 $('addPlat').onclick=addPlat;$('addGame').onclick=addGame;
-for(const [i,f] of [['newPlat',addPlat],['game',addGame]])$(i).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();f()}};
-// 单行输入框会吃掉换行，贴上时先转成顿号
-$('game').onpaste=e=>{const v=e.clipboardData.getData('text');if(/[\r\n\t]/.test(v)){e.preventDefault();$('game').setRangeText(v.trim().replace(/[\r\n\t]+/g,'、'),$('game').selectionStart,$('game').selectionEnd,'end')}};
-$('form').onsubmit=e=>e.preventDefault();
-$('out').oninput=()=>{edited=$('out').value===build()?null:$('out').value;fit();status();snap()};
+for(const [i,f] of [['newPlat',addPlat],['q',addGame]])$(i).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();f()}};
+$('q').oninput=()=>drawLib();
+$('none').onclick=()=>set(()=>{s.games=[];results=[]});
+$('match').onclick=()=>{if(!s.plat){$('res').replaceChildren(el('li','bad','请先选择平台'));return}
+  set(()=>{results=M.batch($('bulk').value.replace(/[【】]/g,' '),library(),g=>g.n);// 没有游戏库可比对的平台，贴上的名称全部直接加入
+    if(!hasLib())results.forEach(r=>{if(!r.exact.length){keep(r.simp);r.exact=[{n:r.simp}]}});
+    results.forEach(r=>r.exact[0]&&toggle(r.exact[0].n,true))})};
+$('reset').onclick=()=>set(()=>{const m=s.mode;s=fresh();s.mode=m;results=[];cat='';for(const i of ['q','bulk','newPlat'])$(i).value=''});
+$('out').oninput=()=>{const v=$('out').value;edited=v===build()?null:v;say(edited===null?'':'已手动修改，再变更选项会重新生成');live();fit();snap()};
 $('undo').onclick=()=>set(()=>{});
 $('copy').onclick=async()=>{
-  // 输入框里还没按「加入」的游戏，先提醒，避免漏发
-  if(s.mode==='g'&&$('game').value.trim()){$('msg').textContent='还有游戏未按「加入」';$('game').focus();return}
-  status();if(problem())return;
+  live();const bad=blocked();if(bad){say(bad);return}
+  if(s.mode==='g'&&results.some(r=>!r.exact.length)&&!$('copy').dataset.ok){$('copy').dataset.ok=1;say('批量比对还有未确认的游戏，再按一次仍会复制');return}
+  delete $('copy').dataset.ok;
   const text=$('out').value;let ok=true;
   try{await navigator.clipboard.writeText(text)}catch{$('out').select();ok=document.execCommand('copy')}
-  if(!ok){$('msg').textContent='浏览器不允许复制，已选取全文，请按 Ctrl+C';return}
-  if(s.mode==='g'){used[s.plat]=[...new Set([...s.games,...(Object.hasOwn(used,s.plat)?used[s.plat]:[])])].slice(0,20);save('games',used)}
+  if(!ok){say('浏览器不允许复制，已选取全文，请按 Ctrl+C');return}
   hist=[{s:structuredClone(s),text,at:fmt(val(nowMs())).replace(' (GMT+8)','')},...hist.filter(h=>h.text!==text)].slice(0,10);save('hist',hist);
-  draw();$('copy').textContent='已复制';clearTimeout(timer);timer=setTimeout(()=>$('copy').textContent='复制公告',1800);
+  draw();say('已复制，可直接贴到群组');$('copy').textContent='已复制';clearTimeout(timer);timer=setTimeout(()=>$('copy').textContent='一键复制公告',1800);
 };
+$('txt').hidden=!!window.claude;
+$('txt').onclick=()=>{const bad=blocked();if(bad){say(bad);return}
+  const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+$('out').value.replace(/\n/g,'\r\n')],{type:'text/plain'}));a.download=`维护公告_${s.plat.replace(/[\\/:*?"<>|]/g,'_')}_${val(nowMs()).slice(5,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+const tick=()=>{const v=new Date(nowMs()).toISOString();$('clock').innerHTML=`${v.slice(5,10).replace('-','/')} ${v.slice(11,19)} <span>GMT+8</span>`;if(v.slice(17,19)==='00')live()};
+setInterval(tick,1000);tick();
 addEventListener('resize',fit);document.fonts?.ready.then(fit);
 const boot=d=>{if(d?.s){s=d.s;edited=d.edited??null}draw()};
 draw();
